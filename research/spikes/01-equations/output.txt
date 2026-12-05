@@ -1,0 +1,17 @@
+PASS  reluctance A2/A1 == I_sig/(4 I_off)  A2/A1=I_sig/(4*I_off)
+PASS  RL trapezoid steady amplitude == |1/(R+j w_d L)|  amp=0.0348581 ref=0.0348596
+PASS  impulse-invariant modal response == continuous h(t)  maxerr=1.31e-13
+PASS  KC modal force == -(EA/4mu) lam_p q_p sum lam_m q_m^2  
+PASS  pole-width average == sin(p pi xa/L) sinc(p wa/2L)  
+PASS  omega_p == 2 pi p f0 sqrt(1+B p^2)  
+PASS  sigma0/sigma1 reproduce both T60s and are non-negative  s0=1.137 s1=0.0006132
+PASS  d psi/dz matches the document's closed form  
+PASS  H_elec(s) == document's 3rd-order rational form  
+PASS  tone-down example f0~532 Hz, Q~1.41  f0=531.2 Q=1.404
+PASS  ln cosh stable form differentiates to tanh, F1(0)=0  
+PASS  hard-clip antiderivative differentiates to the clipper  
+PASS  B ratio 34->37 in about 29 %  reduction=28.7%
+PASS  loop gamma_eff and omega_eff^2 match the document  
+
+0 failure(s)
+exit 0

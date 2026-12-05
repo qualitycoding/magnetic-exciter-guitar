@@ -1,0 +1,15 @@
+row          f0calc  f0err%       c  Bcalc e4   Bdoc  B12/B   EIplain mu_plain
+Guitar E4    329.39   -0.07   426.7     0.138  0.138   4.00  4.23e-05    0.398  OK
+Guitar B3    246.84   -0.04   319.8     0.416  0.415   4.00  0.000121    0.673  OK
+Guitar G3    196.02    0.01   253.9     1.127  1.130   4.00  0.000353    1.151  OK
+Guitar D3    146.86    0.02   190.2     0.560  0.560   4.00       nan      nan  OK
+Guitar A2    110.01    0.01   142.5     0.902  0.901   4.00       nan      nan  OK
+Guitar E2     82.42    0.01   106.8     1.612  1.610   4.00       nan      nan  OK
+Bass G2       98.04    0.04   169.3     0.266  0.266   4.00       nan      nan  OK
+Bass D2       73.42    0.00   126.8     0.495  0.495   4.00       nan      nan  OK
+Bass A1       55.00   -0.00    95.0     0.992  0.993   4.00       nan      nan  OK
+Bass E1       41.21    0.02    71.2     2.119  2.120   4.00       nan      nan  OK
+Bass B0       30.87    0.01    53.3     3.562  3.560   4.01       nan      nan  OK
+
+0 row(s) with mismatches
+exit 0

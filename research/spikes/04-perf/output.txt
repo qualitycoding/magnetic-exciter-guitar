@@ -1,0 +1,13 @@
+== g++ -O3
+guitar6  strings=6 modes=332  realtime_fraction=0.1874
+bass5    strings=5 modes=562  realtime_fraction=0.2858
+bass4    strings=4 modes=437  realtime_fraction=0.1947
+== g++ -O3 -ffast-math
+guitar6  strings=6 modes=332  realtime_fraction=0.1580
+bass5    strings=5 modes=562  realtime_fraction=0.2649
+bass4    strings=4 modes=437  realtime_fraction=0.1594
+== g++ -O3 -march=x86-64-v3 -ffast-math
+guitar6  strings=6 modes=332  realtime_fraction=0.1157
+bass5    strings=5 modes=562  realtime_fraction=0.1568
+bass4    strings=4 modes=437  realtime_fraction=0.2167
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
