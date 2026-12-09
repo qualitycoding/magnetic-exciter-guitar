@@ -79,13 +79,19 @@
  "evidence_dirs": [
   "research/spikes/"
  ],
- "refreeze_note": "Re-frozen after pre-mortem round 2 (T-CORE-030 comment, T-CORE-039, T-PLUG-006, check_golden.py; 376 regime cases).",
+ "refreeze_note": "Re-frozen for D-045 (T-CORE-040, PluckAngle).",
  "premortem_rounds": 3,
- "frozen_manifest_sha256": "053af90ec3892b709bb516eb1900e494fa335868647f5ac5583b8e25d6b1e680",
+ "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
  "status": "STOPPED after Phase 5 report",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
- "assumption_audit_last": "FAIL (fixed, unreviewed)"
+ "assumption_audit_last": "FAIL (fixed, unreviewed)",
+ "owner_decisions": {
+  "D-042/D-045": "pluck angle",
+  "Lorentz field": "across the string (confirmed)",
+  "D-014 calibrations": "tune by ear at G-LISTEN",
+  "D-044": "CC0 references confirmed"
+ }
 }

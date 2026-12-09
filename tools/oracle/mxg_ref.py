@@ -396,6 +396,7 @@ class EngineConfig:
     exciter: ExciterConfig = field(default_factory=ExciterConfig)
     pickup: PickupConfig = field(default_factory=PickupConfig)
     seed: int = 1
+    pluck_angle_deg: float = 30.0     # D-045: pluck direction from z (towards the pickups) towards y (along the top)
 
 
 class StringState:
@@ -455,8 +456,20 @@ class StringState:
         self.qm1, self.q = self.q, new
 
 
+def apply_pluck(st: "StringState", pluck_mm: float, angle_deg: float):
+    """D-018/D-045: triangular displacement of pluck_mm at 0.1 L, split between z (cos) and y (sin)."""
+    if pluck_mm <= 0:
+        return
+    q0 = pluck_modes(st, 0.1 * st.length, pluck_mm * 1e-3)
+    a = math.radians(angle_deg)
+    st.q[0] = st.q[0] + math.cos(a) * q0
+    st.qm1[0] = st.qm1[0] + math.cos(a) * q0
+    st.q[1] = st.q[1] + math.sin(a) * q0
+    st.qm1[1] = st.qm1[1] + math.sin(a) * q0
+
+
 def simulate_single(cfg: EngineConfig, string_index: int, fret: float, seconds: float,
-                    record_modes: bool = True):
+                    record_modes: bool = True, pluck_mm: float = 0.0):
     """Render one string driven by one exciter loop (EBow, poly or Lorentz) at a fixed fret.
 
     Returns dict with pickup EMF (internal rate), modal amplitude history (z), f0 and per-sample time.
@@ -464,6 +477,7 @@ def simulate_single(cfg: EngineConfig, string_index: int, fret: float, seconds: 
     scale, specs = INSTRUMENTS[cfg.instrument]
     st = StringState(cfg, specs[string_index], scale)
     st.set_fret(fret)
+    apply_pluck(st, pluck_mm, cfg.pluck_angle_deg)
     ex, pu = cfg.exciter, cfg.pickup
     fs = cfg.fs
     n_samp = int(seconds * fs)
@@ -564,10 +578,7 @@ def simulate_mono_capture(cfg: EngineConfig, notes: list[tuple[int, float]], sec
     for si, fret in notes:
         st = StringState(cfg, specs[si], scale)
         st.set_fret(fret)
-        if pluck_mm > 0:
-            q0 = pluck_modes(st, 0.1 * st.length, pluck_mm * 1e-3)
-            st.q[0] = q0
-            st.qm1[0] = q0
+        apply_pluck(st, pluck_mm, cfg.pluck_angle_deg)
         sts.append(st)
     last = sts[-1]
     hp = OnePoleHP(ex.hp_hz, fs)

@@ -440,3 +440,38 @@ TEST_CASE("T-CORE-039 default levels sit in the calibrated window", "[core][engi
         CHECK(std::fabs(med - set.median_db) <= 6.0);
     }
 }
+
+TEST_CASE("T-CORE-040 pluck angle excites the second polarisation", "[core][engine]") {
+    // D-045, D-042 (owner decision 2026-12-09). Exciter off (Drive 0), Pluck 1, OutputGain -24 dB so the soft clip
+    // stays linear. Spike 14 (research/spikes/14-pluck-angle/output.txt, oracle apply_pluck): the pickup level over
+    // 0.25-0.75 s after note-on is 1.55-1.63 dB below the 0-degree pluck at 30 degrees and 17.9-18.4 dB below at
+    // 90 degrees (guitar E2 and G3, bass E1, open). Bounds: 0.5..3 dB and 12..24 dB; at 90 degrees the output must not
+    // be silent, which it would be if the y polarisation were not updated or not sensed.
+    const double fs = 48000.0;
+    struct Case { int inst, string; };
+    for (const Case c : {Case{0, 0}, Case{0, 3}, Case{2, 1}}) {
+        auto level = [&](float angle) {
+            mxg::Engine e;
+            e.prepare(fs, 128);
+            e.setParam(ParamId::Instrument, static_cast<float>(c.inst));
+            e.setParam(ParamId::Drive, 0.f);
+            e.setParam(ParamId::PluckAmount, 1.f);
+            e.setParam(ParamId::OutputGain, -24.f);
+            e.setParam(ParamId::PluckAngle, angle);
+            e.noteOnString(c.string, 0, 1.f);
+            auto out = render(e, 0.75, fs);
+            float pk = 0.f;
+            for (float x : out) pk = std::max(pk, std::fabs(x));
+            CHECK(pk <= 0.5f);
+            const double r = rms(out, static_cast<std::size_t>(0.25 * fs), out.size());
+            return 20 * std::log10(std::max(r, 1e-30));
+        };
+        const double l0 = level(0.f), l30 = level(30.f), l90 = level(90.f);
+        INFO("inst " << c.inst << " string " << c.string << " levels " << l0 << " " << l30 << " " << l90 << " dB");
+        CHECK(l0 - l30 >= 0.5);
+        CHECK(l0 - l30 <= 3.0);
+        CHECK(l0 - l90 >= 12.0);
+        CHECK(l0 - l90 <= 24.0);
+        CHECK(l90 > -200.0);
+    }
+}

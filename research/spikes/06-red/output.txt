@@ -91,3 +91,6 @@ New tests T-CORE-038, T-CORE-039, T-PLUG-005, T-PLUG-006; regime data 332 cases;
 
 ## Re-freeze after pre-mortem round 2 (2026-12-09)
 Amended T-CORE-030 comment, T-CORE-039 (per-set calibrated medians, Normal and Harmonic), T-PLUG-006 (onset at the event, CC 80 case), check_golden.py (relative tolerance); regime data 376 cases. Against stubs: mxg_core_tests 95/95 assertions fail; mxg_plugin_tests 6/6 fail. Spike 11 sketch: all 20 non-engine core test cases pass.
+
+## Re-freeze for D-045 pluck angle (2026-12-09)
+New T-CORE-040; ParamId::PluckAngle appended; golden param_rows +1 row. Against stubs: mxg_core_tests 96/96 assertions fail (31 test cases); mxg_plugin_tests 6/6 fail. Spike 11 sketch (table row added): all 20 non-engine core test cases pass.

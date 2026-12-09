@@ -1,0 +1,15 @@
+{"inst": "guitar6", "string": 0, "angle": 0, "rms_db": -11.51, "dominant": 2, "share_db": -3.85}
+{"inst": "guitar6", "string": 0, "angle": 30, "rms_db": -13.06, "dominant": 2, "share_db": -3.85}
+{"inst": "guitar6", "string": 0, "angle": 45, "rms_db": -15.21, "dominant": 2, "share_db": -3.88}
+{"inst": "guitar6", "string": 0, "angle": 60, "rms_db": -18.8, "dominant": 2, "share_db": -4.04}
+{"inst": "guitar6", "string": 0, "angle": 90, "rms_db": -29.43, "dominant": 4, "share_db": -4.71}
+{"inst": "guitar6", "string": 3, "angle": 0, "rms_db": -5.2, "dominant": 2, "share_db": -3.25}
+{"inst": "guitar6", "string": 3, "angle": 30, "rms_db": -6.78, "dominant": 2, "share_db": -3.22}
+{"inst": "guitar6", "string": 3, "angle": 45, "rms_db": -8.96, "dominant": 2, "share_db": -3.2}
+{"inst": "guitar6", "string": 3, "angle": 60, "rms_db": -12.65, "dominant": 2, "share_db": -3.25}
+{"inst": "guitar6", "string": 3, "angle": 90, "rms_db": -23.62, "dominant": 3, "share_db": -4.49}
+{"inst": "bass5", "string": 1, "angle": 0, "rms_db": -17.0, "dominant": 3, "share_db": -5.08}
+{"inst": "bass5", "string": 1, "angle": 30, "rms_db": -18.63, "dominant": 2, "share_db": -5.02}
+{"inst": "bass5", "string": 1, "angle": 45, "rms_db": -20.89, "dominant": 2, "share_db": -4.93}
+{"inst": "bass5", "string": 1, "angle": 60, "rms_db": -24.7, "dominant": 2, "share_db": -4.85}
+{"inst": "bass5", "string": 1, "angle": 90, "rms_db": -34.85, "dominant": 4, "share_db": -6.16}

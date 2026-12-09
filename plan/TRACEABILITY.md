@@ -5,7 +5,7 @@
 | Success criterion (from intake) | Tests | Implemented in | Gate |
 |---|---|---|---|
 | SC-1 Plug-in builds as VST3 + Standalone on Windows x64, macOS arm64/x64, Linux x64/arm64 (A-007, A-008) | CI `build-test-*` build step; T-PLUG-001..004; T-PLUG-010 (pluginval, not on Linux arm64, D-007) | S-001, S-009, S-010, S-011 | — |
-| SC-2 Physically based string: tables, inharmonic modes, damping, float accuracy, tension modulation (A-003, A-004, A-005) | T-CORE-001..004, T-CORE-020..022 | S-002, S-003 | — |
+| SC-2 Physically based string: tables, inharmonic modes, damping, float accuracy, tension modulation, pluck angle (A-003, A-004, A-005, D-045) | T-CORE-001..004, T-CORE-020..022, T-CORE-040 | S-002, S-003 | — |
 | SC-3 Exciter: four topologies, Normal/Harmonic lock for every simulated fingering (376 cases: EBow frets 0–24 sampled, mounted topologies frets 0, 7, 12, 24; Sustainer by mono-capture tests only; Bass4 strings equal Bass5's), mono capture, bloom, pitch (A-002) | T-CORE-005..008, T-CORE-030..033 | S-004, S-006 | G-LISTEN |
 | SC-4 Pickup and passive network presets, adjustable coil values and aperture (A-006) | T-CORE-005, T-CORE-009, T-CORE-050 | S-004, S-005, S-006 | — |
 | SC-5 Output never above 1.0 and always finite; silence without notes; release; latency (D-019, D-012) | T-CORE-010, T-CORE-011, T-CORE-034..036, T-CORE-038, T-CORE-039, T-PLUG-005, T-META-005 | S-005, S-006, S-008 | — |
@@ -48,6 +48,7 @@ Every test listed is frozen. "Needs" names the step that implements every produc
 | T-CORE-037 | D-018 | mxg_core_tests | S-006 |
 | T-CORE-038 | D-021 | mxg_core_tests | S-006 |
 | T-CORE-039 | D-019, D-014 | mxg_core_tests [slow] | S-006 |
+| T-CORE-040 | D-045, D-042 | mxg_core_tests | S-006 |
 | T-CORE-050 | D-020 | mxg_core_tests | S-002 |
 | T-CORE-051 | D-020 | mxg_core_tests | S-002 |
 | T-CORE-052 | D-018 | mxg_core_tests | S-002 |

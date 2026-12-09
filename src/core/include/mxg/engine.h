@@ -34,6 +34,7 @@ enum class ParamId : int {
     OutputGain,          // dB, -24..+24
     BendRange,           // semitones, 0..12
     Aperture,            // m, 0.002..0.020 pickup magnetic window width (A-006)
+    PluckAngle,          // degrees, 0..90: pluck direction from z (towards the pickups) towards y (D-045)
     Count
 };
 

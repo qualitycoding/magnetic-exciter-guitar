@@ -229,6 +229,7 @@ const ParamSpec kTable[] = {
     {ParamId::OutputGain, "output_gain", "Output gain", ParamKind::Continuous, -24, 24, 0, "dB", {}},
     {ParamId::BendRange, "bend_range", "Bend range", ParamKind::Continuous, 0, 12, 2, "st", {}},
     {ParamId::Aperture, "aperture", "Pickup aperture", ParamKind::Continuous, 0.002f, 0.020f, 0.008f, "m", {}},
+    {ParamId::PluckAngle, "pluck_angle", "Pluck angle", ParamKind::Continuous, 0.0f, 90.0f, 30.0f, "deg", {}},
 };
 }  // namespace
 std::span<const ParamSpec> parameterTable() { return kTable; }

@@ -114,6 +114,7 @@ inline constexpr ParamRow param_rows[] = {
   {"output_gain", "Output gain", false, -24.0, 24.0, 0.0, "dB", 0},
   {"bend_range", "Bend range", false, 0.0, 12.0, 2.0, "st", 0},
   {"aperture", "Pickup aperture", false, 0.002, 0.02, 0.008, "m", 0},
+  {"pluck_angle", "Pluck angle", false, 0.0, 90.0, 30.0, "deg", 0},
 };
 inline constexpr const char* choices_instrument[] = {"Guitar (6)", "Bass (4)", "Bass (5)"};
 inline constexpr const char* choices_topology[] = {"EBow", "Sustainer", "Polyphonic", "Lorentz"};

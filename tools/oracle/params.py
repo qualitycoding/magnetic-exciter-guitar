@@ -30,6 +30,7 @@ PARAMS = [
     ("output_gain", "Output gain", "continuous", -24.0, 24.0, 0.0, "dB", ()),
     ("bend_range", "Bend range", "continuous", 0.0, 12.0, 2.0, "st", ()),
     ("aperture", "Pickup aperture", "continuous", 0.002, 0.020, 0.008, "m", ()),
+    ("pluck_angle", "Pluck angle", "continuous", 0.0, 90.0, 30.0, "deg", ()),
 ]
 
 
