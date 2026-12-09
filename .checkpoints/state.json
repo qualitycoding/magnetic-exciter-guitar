@@ -1,6 +1,6 @@
 {
  "run_id": "20261205T104110Z-magnetic-exciter-vst-plan",
- "phase": "3.6",
+ "phase": 5,
  "completed": [
   "0",
   "1.1",
@@ -82,5 +82,10 @@
  "refreeze_note": "Re-frozen after pre-mortem round 2 (T-CORE-030 comment, T-CORE-039, T-PLUG-006, check_golden.py; 376 regime cases).",
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "053af90ec3892b709bb516eb1900e494fa335868647f5ac5583b8e25d6b1e680",
- "premortem_converged": true
+ "premortem_converged": true,
+ "status": "STOPPED after Phase 5 report",
+ "coldread_passes": 5,
+ "coldread_last": "FAIL (fixed, unreviewed)",
+ "assumption_audit_passes": 3,
+ "assumption_audit_last": "FAIL (fixed, unreviewed)"
 }

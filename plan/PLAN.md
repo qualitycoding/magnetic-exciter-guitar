@@ -1,6 +1,6 @@
 # Plan: magnetic-exciter guitar/bass VST3 + Standalone
 
-<!-- STATUS HEADER: written in Phase 5 -->
+**Status (Phase 5, 2026-12-09): PLANNED — NOT EXECUTED.** No step has been run. Gates on the planning side: research 3 rounds plus an adversarial round (standard rigour); frozen tests red-verified against stubs; cold read **5 of 5 passes, last pass FAIL (10 items, all fixed in text, not re-reviewed)**; pre-mortem **converged at round 3 of 5** (no Critical or High); assumption audit **3 of 3 passes, last pass FAIL (AA3-01 fixed in text, not re-reviewed)**. Owner decisions requested: see the Phase 5 report (D-030/D-043 listening gate, D-042 second polarisation, D-014 Lorentz field direction, D-014 calibrations).
 
 Read `HANDOFF.md` first. Every step follows the template of protocol 3.1. "Done when" lists frozen tests (FROZEN = in `tests/FROZEN_MANIFEST.sha256`) and post-conditions. Paths are relative to the repository root. `$RUN` is the run ID `20261205T104110Z-magnetic-exciter-vst-plan`. Every step ends by appending to `EXECUTION_LOG.md`, committing once (message `S-###: <title>`), rewriting `.checkpoints/state.json` in that commit, pushing, and verifying with `git ls-remote origin impl-$RUN` that the remote head equals local `HEAD` (Rule 6).
 
