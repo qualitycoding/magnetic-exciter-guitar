@@ -23,12 +23,12 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
   7. Create `EXECUTION_LOG.md` with header `| UTC time | step | attempt | outcome | commit | note |` and `DEVIATIONS.md` with header `# Deviations`.
 - Outputs: `EXECUTION_LOG.md`, `DEVIATIONS.md`, `.checkpoints/state.json`
 - Evidence produced: none
-- Done when: T-META-001 exits 0; every check in action 4 passes; `EXECUTION_LOG.md` and `DEVIATIONS.md` exist and are non-empty.
+- Done when: T-META-001 exits 0; T-META-002 and T-META-003 exit 0; T-RT-000 passes (`./build/mxg_rt_tests "T-RT-000*"` after configuring per ENVIRONMENT.md section 3); every check in action 4 passes; `EXECUTION_LOG.md` and `DEVIATIONS.md` exist and are non-empty.
 - Checkpoint: `phase: implementation, completed: [S-000], environment_class`
 - On failure: halt and write `BLOCKED.md` listing exactly what is missing.
 - Gate: none
 - Relevant decisions/claims: D-001, D-003, C-001..C-008
-- Lessons applied: L-20261130T165500Z-default-branch-assumed-from-empty-repo, L-…-probe-environment-class-at-run-start, L-…-addendum-adopted-after-run-and-stores-not-read
+- Lessons applied: L-20261130T165500Z-default-branch-assumed-from-empty-repo, L-20261031T000000Z-probe-environment-class-at-run-start, L-20261009T234124Z-addendum-adopted-after-run-and-stores-not-read-again
 - Exclusive resources: none
 
 ### S-001 Repository scaffold and CI bootstrap
@@ -49,7 +49,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: a build failure on one platform → read the log, fix CMake or the workflow (never a test), retry up to 3 times; then `BLOCKED.md`.
 - Gate: none
 - Relevant decisions/claims: D-004, D-005, D-007, C-005, C-006
-- Lessons applied: L-20261204T210600Z-release-checks-did-not-prove-what-they-named, L-20261130T175845Z-ci-guard-written-inline-never-run-against-a-pass, L-…-browser-suite-first-ran-after-the-whole-implementation (CI from the first step)
+- Lessons applied: L-20261204T210600Z-release-checks-did-not-prove-what-they-named, L-20261130T175845Z-ci-guard-written-inline-never-run-against-a-pass, L-20261009T191300Z-browser-suite-first-ran-after-the-whole-implementation-was-pushed (CI from the first step)
 - Exclusive resources: none
 
 ### S-002 Tables, damping, parameters, state and allocation
@@ -68,7 +68,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: a golden mismatch → compare with `tools/oracle` line by line; fix the C++; never edit a fixture.
 - Gate: none
 - Relevant decisions/claims: D-011, D-015, D-018, D-020, C-016, C-024
-- Lessons applied: L-…-control-mapping-formulas-unverified (driveGain/positionFraction gated by T-CORE-052), L-…-layout-rules-frozen-before-owner-confirmed (A-023 listed for the owner)
+- Lessons applied: L-20261007T150600Z-control-mapping-formulas-unverified (driveGain/positionFraction gated by T-CORE-052), L-20261009T160700Z-layout-rules-frozen-before-owner-confirmed-three-resets (A-023 listed for the owner)
 - Exclusive resources: none
 
 ### S-003 Modal string
@@ -87,7 +87,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: T-CORE-020 frequency error ≥ 0.05 cent → the update is not the complex-rotation form; re-read D-012.
 - Gate: none
 - Relevant decisions/claims: D-012, D-022, C-012, C-013, C-014, C-015, C-039
-- Lessons applied: L-…-spike-caught-filter-and-bandwidth-defects
+- Lessons applied: L-20261104T014600Z-spike-caught-filter-and-bandwidth-defects
 - Exclusive resources: none
 
 ### S-004 Filters, nonlinearities and exciter helpers
@@ -138,7 +138,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: follow the decision rule "A regime case fails" (DECISIONS); T-RT-001 failure → find the allocation with the sanitizer job's stack or `ltrace`; never pre-allocate in `process`.
 - Gate: none
 - Relevant decisions/claims: D-012..D-022, C-026..C-029, C-033
-- Lessons applied: L-20261007T150700Z-regime-selection-per-note, L-…-audio-thread-takes-mutex-and-copies-vectors, skill audio-dsp-verification
+- Lessons applied: L-20261007T150700Z-regime-selection-per-note, L-20261009T161100Z-audio-thread-takes-mutex-and-copies-vectors-not-in-premortem, skill audio-dsp-verification
 - Exclusive resources: none
 
 ### S-007 Performance gate
@@ -173,7 +173,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: fix the tool or event files; never the check.
 - Gate: none
 - Relevant decisions/claims: D-019, D-031
-- Lessons applied: L-…-generative-audio-claims-made-without-listening (no realism claims in README until G-LISTEN)
+- Lessons applied: L-20261009T090805Z-generative-audio-claims-made-without-listening-or-rendering (no realism claims in README until G-LISTEN)
 - Exclusive resources: none
 
 ### S-009 JUCE processor
@@ -191,7 +191,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: an API missing at 9.0.6 → decision rule in DECISIONS.
 - Gate: none
 - Relevant decisions/claims: D-010, D-020, D-021, C-031, C-032
-- Lessons applied: L-…-juce-api-assumed-from-memory, L-…-juce-code-delivered-uncompiled-again, L-…-host-facing-accessors-missing, L-…-test-written-against-guessed-processor-api
+- Lessons applied: L-20261009T160900Z-juce-api-assumed-from-memory-compile-caught-and-version-floor-unchecked, L-20261009T092006Z-juce-code-delivered-uncompiled-again, L-20261007T150800Z-host-facing-accessors-missing, L-20261119T130100Z-test-written-against-guessed-processor-api
 - Exclusive resources: none
 
 ### S-010 Editor
@@ -207,7 +207,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: as S-009.
 - Gate: none
 - Relevant decisions/claims: A-011, D-020
-- Lessons applied: L-…-ui-compiled-but-never-run-and-smoke-test-abandoned, L-…-edocontrol-differs-from-plan (tick each bullet of this step in EXECUTION_LOG.md)
+- Lessons applied: L-20261009T160200Z-ui-compiled-but-never-run-and-smoke-test-abandoned, L-20261009T161200Z-edocontrol-differs-from-plan-3-3-and-nothing-logged (tick each bullet of this step in EXECUTION_LOG.md)
 - Exclusive resources: none
 
 ### S-011 Full CI: pluginval, sanitizers, oldest toolchain, golden and meta jobs green
@@ -225,7 +225,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: decision rules in DECISIONS (pluginval, dependency install).
 - Gate: none
 - Relevant decisions/claims: D-005, D-007, C-004
-- Lessons applied: L-…-vst3-validator-not-in-local-suite, L-…-pluginval-success-marker, L-20261204T210100Z-plan-checks-that-cannot-fail
+- Lessons applied: L-20261028T215000Z-vst3-validator-not-in-local-suite, L-20261122T124000Z-pluginval-success-marker, L-20261204T210100Z-plan-checks-that-cannot-fail
 - Exclusive resources: none
 
 ### S-REVIEW Traditional code review
@@ -241,7 +241,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: n/a (findings are the output)
 - Gate: none
 - Relevant decisions/claims: all
-- Lessons applied: L-…-review-caught-defects-not-recorded-as-lessons
+- Lessons applied: L-20261204T233600Z-review-caught-defects-not-recorded-as-lessons
 - Exclusive resources: none
 
 ### S-ADVERSARIAL Adversarial review
@@ -257,7 +257,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: n/a
 - Gate: none
 - Relevant decisions/claims: A-018, D-020, D-021
-- Lessons applied: L-…-intermittent-host-failure-needs-a-stress-test
+- Lessons applied: L-20261101T140000Z-intermittent-host-failure-needs-a-stress-test
 - Exclusive resources: none
 
 ### S-MUTATE Mutation testing of the DSP core
@@ -280,7 +280,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: Mull decision rule; mutation testing never blocks S-LISTEN.
 - Gate: none
 - Relevant decisions/claims: A-016, D-006, C-008, C-009
-- Lessons applied: L-…-mull-reruns-whole-suite-per-mutant, L-…-start-mutation-review-at-lowest-file
+- Lessons applied: L-20261029T010000Z-mull-reruns-whole-suite-per-mutant, L-20261029T020000Z-start-mutation-review-at-lowest-file
 - Exclusive resources: none
 
 ### S-LISTEN Demo listening gate
@@ -300,7 +300,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: `stop` → write `BLOCKED.md` and go to S-INTEGRATE with route `leave-on-branch`.
 - Gate: G-LISTEN
 - Relevant decisions/claims: D-030, D-031, C-034, C-035, C-038
-- Lessons applied: L-20261203T101300Z-coarse-onset-metrics-hid-the-heard-cue, L-…-twelve-pairs-too-noisy-to-steer-iteration
+- Lessons applied: L-20261203T101300Z-coarse-onset-metrics-hid-the-heard-cue, L-20261106T180300Z-twelve-pairs-too-noisy-to-steer-iteration
 - Exclusive resources: none
 
 ### S-INTEGRATE Pull request to main
@@ -308,7 +308,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Profile: software
 - Depends on: S-MUTATE, S-LISTEN
 - Inputs: protocol 3.12; D-003, D-040
-- Actions: re-read `default_branch` (`gh api repos/qualitycoding/magnetic-exciter-guitar --jq .default_branch`); `git fetch origin main`; if `main` moved, merge it into `impl-$RUN` and re-run the full suite and T-META-001; remove from the pull-request branch the paths D-040 keeps off `main` (`git rm -r --cached research premortem .checkpoints lessons knowledge` on a branch `pr-$RUN` cut from `impl-$RUN`); `gh pr create --base main --head pr-$RUN --title "Magnetic exciter guitar/bass VST3 + Standalone" --body-file <description listing steps, gate records, deviations, review reports and links to gen-$RUN and impl-$RUN>`; wait for every required check.
+- Actions: re-read `default_branch` (`gh api repos/qualitycoding/magnetic-exciter-guitar --jq .default_branch`); `git fetch origin main`; if `main` moved, merge it into `impl-$RUN` and re-run the full suite and T-META-001; remove from the pull-request branch the paths D-040 keeps off `main` (`git rm -r --cached --ignore-unmatch research premortem .checkpoints lessons knowledge` on a branch `pr-$RUN` cut from `impl-$RUN`); `gh pr create --base main --head pr-$RUN --title "Magnetic exciter guitar/bass VST3 + Standalone" --body-file <description listing steps, gate records, deviations, review reports and links to gen-$RUN and impl-$RUN>`; wait for every required check.
 - Outputs: pull request URL in `EXECUTION_LOG.md`
 - Evidence produced: none
 - Done when: the pull request exists and every check on its head commit is green.
@@ -316,7 +316,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: a failing check → fix on `impl-$RUN`, re-cut `pr-$RUN`; never force-push `main`.
 - Gate: none (route `pull-request`; the owner merges)
 - Relevant decisions/claims: D-003, D-040
-- Lessons applied: L-…-workflow-files-were-pushed-straight-to-main
+- Lessons applied: L-20261009T151301Z-workflow-files-were-pushed-straight-to-main-which-diverged-h
 - Exclusive resources: none
 
 ### S-RETRO Retrospective
@@ -340,7 +340,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Profile: software
 - Depends on: S-RETRO
 - Inputs: `lessons/`, `knowledge/`, A-017
-- Actions: protocol 3.7.2 exactly (restated in HANDOFF.md): halt at G-003; on `push-to-proposed` copy `lessons/` to qualitycoding/Lessons and `knowledge/` to qualitycoding/knowledge in the Appendix C layout, regenerate each store's indexes with its `scripts/build_index.py`, push, verify with `ls-remote`; bundle fallback on failure.
+- Actions: protocol 3.7.2 exactly (restated in HANDOFF.md): halt at G-003; on `push-to-proposed` copy `lessons/` to qualitycoding/Lessons and `knowledge/` to qualitycoding/knowledge in the Appendix C layout, regenerate each store's indexes with that store's own `scripts/build_index.py` (in the store repository, not this one), push, verify with `ls-remote`; bundle fallback on failure.
 - Outputs: commits in the two stores, or bundles
 - Evidence produced: none
 - Done when: per protocol 3.7.2 item 4.
@@ -348,5 +348,5 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - On failure: bundle fallback.
 - Gate: G-003
 - Relevant decisions/claims: A-017
-- Lessons applied: L-…-wrong-knowledge-store
+- Lessons applied: L-20261027T121000Z-wrong-knowledge-store
 - Exclusive resources: none

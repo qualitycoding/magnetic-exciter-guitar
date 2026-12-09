@@ -20,7 +20,7 @@
 
 ## Tests → requirement, executable, the step whose code they need
 
-Every test listed is frozen. "Needs" names the step that implements every production symbol the test calls (lesson L-20261130T172523Z): the step itself or one of its dependencies.
+Every test listed is frozen. "Needs" names the step that implements every production symbol the test calls (lesson L-20261130T172523Z-done-when-tests-need-later-steps-stubs): the step itself or one of its dependencies.
 
 | Test | Requirement | Executable | Needs |
 |---|---|---|---|
@@ -52,17 +52,17 @@ Every test listed is frozen. "Needs" names the step that implements every produc
 | T-CORE-053 | D-020 | mxg_core_tests | S-002 |
 | T-CORE-054 | D-020, A-018 | mxg_core_tests | S-002 |
 | T-CORE-055 | D-018, A-023 | mxg_core_tests | S-002 |
-| T-RT-000 | D-021 (self-test) | mxg_rt_tests | none (passes against stubs by design) |
+| T-RT-000 | D-021 (self-test) | mxg_rt_tests | S-000 (passes against stubs by design) |
 | T-RT-001 | D-021 | mxg_rt_tests | S-006 |
 | T-PERF-001 | A-009 | mxg_perf | S-006, S-007 |
 | T-PLUG-001 | D-020 | mxg_plugin_tests | S-009 |
 | T-PLUG-002 | D-020, A-018 | mxg_plugin_tests | S-009 |
 | T-PLUG-003 | D-010, D-012 | mxg_plugin_tests | S-009 |
 | T-PLUG-004 | A-011 | mxg_plugin_tests | S-010 |
-| T-PLUG-010 | D-005 | pluginval (CI) | S-011 |
+| T-PLUG-010 | D-005 | pluginval (CI-only check ID: the `pluginval` step of the `build-test-*` jobs; no test source) | S-011 |
 | T-META-001 | 2E.2 | tests/meta/check_freeze.py | S-000 |
-| T-META-002 | D-023 | tests/meta/check_golden.py | none (passes from the freeze) |
-| T-META-003 | tests/README.md rule 1 | tests/meta/check_headers.py | none (passes from the freeze) |
+| T-META-002 | D-023 | tests/meta/check_golden.py | S-000 (passes from the freeze; re-checked in S-011) |
+| T-META-003 | tests/README.md rule 1 | tests/meta/check_headers.py | S-000 (passes from the freeze; re-checked in S-011) |
 | T-META-004 | Rule 14 | tests/meta/check_workflows.py | S-001 |
 | T-META-005 | D-019, D-031 | tests/meta/check_render.py | S-008 |
 

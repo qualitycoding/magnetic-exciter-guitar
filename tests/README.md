@@ -1,7 +1,7 @@
 # Frozen tests
 
 Every file listed in `tests/FROZEN_MANIFEST.sha256` is frozen: the implementer must not modify, skip, mark as
-expected-failure or weaken it (plan/HANDOFF.md, immutability rule). A test found invalid is challenged through
+expected-failure or weaken it (HANDOFF.md, immutability rule). A test found invalid is challenged through
 `TEST_CHALLENGE.md`, never edited.
 
 Rules every frozen test follows (from R0 lessons; see research/PRIOR_KNOWLEDGE.md):
