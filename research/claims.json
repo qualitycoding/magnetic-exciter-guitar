@@ -890,7 +890,7 @@
  },
  {
   "id": "C-029",
-  "claim": "Scaling the drive force by (mu/mu_D3)^0.5 keeps the research document's slower bass bloom (B0 1.64 s against about 1.1 s on guitar) while every string sustains; exponent 1 removes the lag and exponent 0 leaves bass strings silent at this efficiency.",
+  "claim": "Scaling the drive force by (mu/mu_D3)^0.5 keeps the research document's slower bass bloom (spike 10: B0 1.64 s against about 1.1 s on guitar; the committed matrix gives 1.18-1.43 s on guitar and 1.25-2.09 s on bass5, C-028) while every string sustains; exponent 1 removes the lag and exponent 0 leaves bass strings silent at this efficiency.",
   "kind": "numerical",
   "load_bearing": true,
   "sources": [

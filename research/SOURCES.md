@@ -66,3 +66,7 @@ Working list from which R7 compiled the source register `knowledge/K-20261205T11
 - docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf (owner document, text via pdftotext) — used (round 2 (R5))
 - Search results: brevets-patents.ic.gc.ca 2081246; USPTO 4907483, 5123324, 5523526; physicsforums 828979 — not relevant (round 2 (R5))
 - Search results: kvraudio JUCE 9 news; Wikipedia JUCE; freshports — not relevant (round 2 (R5))
+- https://ebow.com/sound-clips — found, never used (no licence stated; D-043, assumption audit 2026-12-09)
+- Soniccouture eBow Guitar (kvraudio.com news 7261; ableton.com/packs/ebow-guitar) — private-reference candidate, not obtained (commercial; D-043)
+- https://www.pianobook.co.uk/?p=30411 — not relevant (TC Electronic Aeon, not an EBow; D-043)
+- Splice EBow ambient loops — not relevant (processed; D-043)

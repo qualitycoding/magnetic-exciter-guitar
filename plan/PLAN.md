@@ -292,10 +292,10 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Depends on: S-008, S-011
 - Inputs: D-030, D-031, skill audio-blind-listening-validation
 - Actions:
-  1. Push a commit whose message contains `[gate-evidence G-LISTEN]`; the CI job `listening-evidence` renders the twelve demos and adds them with `SHA256SUMS` and `README.md` (source commit and file list; each demo's settings are its `demos/*.events` file at that commit) as a new commit on the branch `evidence/G-LISTEN` (no reference audio exists, D-030); earlier rounds stay in its history; record the evidence commit SHA.
+  1. Push a commit whose message contains `[gate-evidence G-LISTEN]`; the CI job `listening-evidence` renders the twelve demos and adds them with `SHA256SUMS` and `README.md` (source commit and file list; each demo's settings are its `demos/*.events` file at that commit) as a new commit on the branch `evidence/G-LISTEN` (no reference audio has been obtained, D-030, D-043); earlier rounds stay in its history; record the evidence commit SHA.
   2. Write `GATE-G-LISTEN.md` (template 3.3) with the zip URL `https://github.com/qualitycoding/magnetic-exciter-guitar/archive/<evidence SHA>.zip` (immutable; pre-mortem R-021), per-file raw URLs and the questions of `plan/GATES.md` G-LISTEN; commit, push, report in chat; wait.
   3. On `iterate: <notes>`: follow the skill's iterate procedure (measure what was named at 1 ms resolution, one general-mechanism change per difference, re-run all frozen tests, re-render, round + 1; at most 3 rounds).
-  4. On `add-references: <paths>`: build 12 blind pairs per the skill with the owner's recordings (cut at detected onsets, new seed, pass ≤ 8 of 12 correct); pairs reach the owner privately if the recordings are not redistributable.
+  4. On `add-references: <paths or links>`: follow D-043 (link records in `references/LINKS.json`, files only in git-ignored `.refs/`, `scripts/check_reference_publish.py` run by `listening-evidence` before its push and shown failing once on a planted private reference), then build 12 blind pairs per the skill (cut at detected onsets, new seed, pass ≤ 8 of 12 correct); pairs reach the owner privately unless every reference is redistributable.
 - Outputs: `GATE-G-LISTEN[-rN].md`, branch `evidence/G-LISTEN`
 - Evidence produced: listener responses
 - Done when: `GATE-G-LISTEN*.md` has `Status: ANSWERED` with response `proceed` or `proceed-with-rescope: <text>`.
