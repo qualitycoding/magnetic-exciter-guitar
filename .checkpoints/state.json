@@ -1,13 +1,8 @@
 {
  "run_id": "20261205T104110Z-magnetic-exciter-vst-plan",
- "phase": 5,
+ "phase": "implementation",
  "completed": [
-  "0",
-  "1.1",
-  "1.2",
-  "1.3",
-  "1.4",
-  "2E"
+  "S-000"
  ],
  "profiles": [
   "software"
@@ -26,7 +21,7 @@
   "T4": "claude-haiku-5-5"
  },
  "environment_class": "ephemeral",
- "environment_evidence": "2026-12-05: stable (clones persisted across turns, setsid jobs survived calls). 2026-12-09: container recycled during a 4-day pause (uptime 0 min, /tmp/juce and /tmp/build-plugin gone, apt packages gone; /home/claude kept). Reclassified ephemeral; ephemeral.md v1.0 read and applied (builds and JUCE source on /home/claude, packages restaged per turn).",
+ "environment_evidence": "2026-12-05: stable (clones persisted across turns, setsid jobs survived calls). 2026-12-09: container recycled during a 4-day pause (uptime 0 min, /tmp/juce and /tmp/build-plugin gone, apt packages gone; /home/claude kept). Reclassified ephemeral; ephemeral.md v1.0 read and applied (builds and JUCE source on /home/claude, packages restaged per turn). | 2026-12-09 implementation session: probe started (sleep 600 via setsid at 21:21Z, checked alive in the same call and again in a later call); /home/claude persists; treated as ephemeral per plan (apt packages restaged per turn, builds in the working copy).",
  "answers_applied": [
   "intake: Defaults (2026-12-05 10:40 UTC)"
  ],
@@ -83,7 +78,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "STOPPED after Phase 5 report",
+ "status": "implementation in progress (S-000 done)",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -98,5 +93,6 @@
   "coldread_6": "FAIL, 12 items fixed in text, not re-reviewed",
   "assumption_audit_4": "FAIL, 6 items fixed in text, not re-reviewed",
   "authorised_by": "owner 2026-12-09"
- }
+ },
+ "implementation_branch": "impl-20261205T104110Z-magnetic-exciter-vst-plan"
 }

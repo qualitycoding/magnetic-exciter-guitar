@@ -1,0 +1,15 @@
+/home/claude/magnetic-exciter-guitar/build/CMakeFiles/mxg_core.dir
+/home/claude/magnetic-exciter-guitar/build/CMakeFiles/mxg_core_tests.dir
+/home/claude/magnetic-exciter-guitar/build/CMakeFiles/mxg_rt_tests.dir
+/home/claude/magnetic-exciter-guitar/build/CMakeFiles/mxg_perf.dir
+/home/claude/magnetic-exciter-guitar/build/CMakeFiles/test.dir
+/home/claude/magnetic-exciter-guitar/build/CMakeFiles/edit_cache.dir
+/home/claude/magnetic-exciter-guitar/build/CMakeFiles/rebuild_cache.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/CMakeFiles/test.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/CMakeFiles/edit_cache.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/CMakeFiles/rebuild_cache.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/src/CMakeFiles/Catch2.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/src/CMakeFiles/test.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/src/CMakeFiles/edit_cache.dir
+/home/claude/magnetic-exciter-guitar/build/_deps/catch2-build/src/CMakeFiles/rebuild_cache.dir
