@@ -1,13 +1,13 @@
 # Resume note
 
-**Where things stand:** Phase 1, research round 1 in progress (run `20261205T104110Z-magnetic-exciter-vst-plan`). Intake is complete (all defaults adopted, `plan/ASSUMPTIONS.md`). Spikes 01 (equations), 02 (string table) passed; spike 03 (regime matrix) is running in the background (`research/spikes/03-regime/matrix-*.jsonl`); spike 04 (perf) measured under load; spike 05 found and fixed missing JUCE Linux packages (the sandbox runs as root).
+**Where things stand:** Phase 2 freeze done (manifest hash in `.checkpoints/state.json`); Phase 3 plan files drafted (PLAN, DECISIONS, GATES, ENVIRONMENT, TRACEABILITY, HANDOFF, TEMPLATES). Environment reclassified `ephemeral` on 2026-12-09 after a container recycle.
 
-**Next action:** finish the regime matrix, write round-1 log with Sources checked, then rounds 2-3 (adversarial pass on load-bearing claims), then the source register (R7).
+**Next action:** 3.4 ephemeral bullet in PLAN (S-000), cold-read gate (3.6) with a fresh T4 then T2 agent, then Phase 4 pre-mortem and audit, Phase 5 push.
 
-**Open questions:** listening reference pool (research/rounds/round-1.md); CPU margin on the Linux x64 runner (research/spikes/04-perf/output.txt).
+**Open questions:** CPU target at risk (C-030); mass exponent calibration (D-014) listed for the owner.
 
-**Candidate decisions:** assisted Normal/Harmonic via phase-compensated tracking band-pass plus a Raw mode (tools/oracle/mxg_ref.py); force scaled with string mass; EBow position as a fraction of sounding length.
+**Turn-start restaging (ephemeral):** `apt-get install` list in plan/ENVIRONMENT.md section 1; JUCE source at /home/claude/juce; builds at /home/claude/build-core and /home/claude/build-plugin; Python venv /home/claude/venv.
 
-**Do not redo:** equation checks (spike 01), table checks (spike 02), JUCE 9.0.6 pin lookup (git ls-remote, round 1).
+**Do not redo:** spikes 01-10, regime matrix (276 cases), red verification (research/spikes/06-red).
 
 **Human answers still to apply:** none.

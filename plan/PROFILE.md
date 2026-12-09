@@ -32,7 +32,9 @@
 | `skills/audio-blind-listening-validation/SKILL.md` | (skill) | same |
 | `skills/mutation-testing-in-ci/SKILL.md`, `skills/mutation-sharding/SKILL.md` | (skill) | same |
 
-Modules not read, and why: `math.md` (no `math`), `computational.md` (no `computational`), `figures.md` (neither `computational` nor `publication`), `publication.md` (no `publication`), `courseware.md` (flag false), `ephemeral.md` (environment class `stable`, see `.checkpoints/state.json` → `environment_class`).
+| `protocols/modules/ephemeral.md` | v1.0 | read 2026-12-09 after the container was recycled (environment reclassified `ephemeral`, `.checkpoints/state.json`) |
+
+Modules not read, and why: `math.md` (no `math`), `computational.md` (no `computational`), `figures.md` (neither `computational` nor `publication`), `publication.md` (no `publication`), `courseware.md` (flag false).
 
 ## Model tiers
 
@@ -45,4 +47,4 @@ Modules not read, and why: `math.md` (no `math`), `computational.md` (no `comput
 
 ## Not-applicable sections
 
-0.3.3, 0.3.4, 0.3.5, 1.5, 2A, 2B.2, 2B.4, 2C, 2D, 3.11, R2b; layout entries tagged `[math]`, `[computational]`, `[publication]`, `[software, if software.deploys]` (`plan/OPERATIONS.md`, `research/NOVELTY.md`, `math/`, `figures/`, `manuscript/`); gate `G-001`; gate `G-002` (no external or irreversible action is planned — see D-002); 3.4 `[ephemeral]` and `[computational]` bullets.
+0.3.3, 0.3.4, 0.3.5, 2A, 2B.2, 2B.4, 2C, 2D, 3.11, R2b; layout entries tagged `[math]`, `[computational]`, `[publication]`, `[software, if software.deploys]` (`plan/OPERATIONS.md`, `research/NOVELTY.md`, `math/`, `figures/`, `manuscript/`); gate `G-001`; gate `G-002` (no external or irreversible action is planned — see D-002); 3.4 `[computational]` bullet. Section 1.5 and the 3.4 `[ephemeral]` bullet apply (environment class `ephemeral` since 2026-12-09).

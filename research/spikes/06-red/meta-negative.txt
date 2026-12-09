@@ -1,0 +1,14 @@
+hash mismatch: tests/core/test_engine.cpp
+check_freeze on a modified test: exit=1
+unlisted file under tests/: tests/core/extra.cpp
+check_freeze with an unlisted test file: exit=1
+.github/workflows/zz-bad.yml: forbidden idiom /\|\|\s*true/
+.github/workflows/zz-bad.yml: forbidden idiom /continue-on-error\s*:\s*true/
+.github/workflows/zz-bad.yml: '-latest' runner label
+check_workflows on a planted bad workflow: exit=1
+wrote /tmp/tmpz0ft5slt/golden_data.inc: 408 lines, 276 regime cases
+golden fixtures differ from the generator output
+check_golden with an edited fixture: exit=1
+test headers OK
+tests/core/test_params_alloc.cpp: T-CORE-055 missing from plan/TRACEABILITY.md
+check_headers with T-CORE-055 removed from TRACEABILITY: exit=1

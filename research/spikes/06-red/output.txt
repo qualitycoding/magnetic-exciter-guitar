@@ -1,0 +1,84 @@
+# Red verification (2026-12-09, after container recycle; builds in /home/claude/build-*)
+JUCE 654bdbc7a9db0dae90849b44abe91f339e9f0768; g++ 13.3.0; cmake cmake version 3.28.3
+
+## mxg_core_tests (stubs)
+      1 T-CORE-001 instrument tables equal the research document's table
+      1 T-CORE-002 damping from two T60 values
+      1 T-CORE-003 modal coefficients: count, omega, gamma, lambda
+      1 T-CORE-004 mode weights and pluck amplitudes
+      1 T-CORE-005 Novak flux shape and derivative
+      1 T-CORE-006 logCosh is overflow-safe and ADAA1 tanh matches the oracle
+      1 T-CORE-007 first-order filters, band-pass and RL coil match the oracle
+      1 T-CORE-008 loop lag, compensated centre and partial choice
+      1 T-CORE-009 passive pickup network and its bilinear transform
+      1 T-CORE-010 half-band decimator taps and latency
+      1 T-CORE-011 every filter stays stable across sample rates and corner extremes
+      1 T-CORE-020 modal string reproduces the continuous impulse response in float
+      1 T-CORE-021 Kirchhoff-Carrier tension raises pitch with amplitude
+      1 T-CORE-022 reconfiguring a string keeps the amplitudes of surviving modes
+      1 T-CORE-030 assisted modes lock to the intended partial for every simulated
+      1 T-CORE-031 sustained pitch stays within 12 cents of the modal frequency
+      1 T-CORE-032 mono capture sustains only the tracked string
+      1 T-CORE-033 EBow Normal blooms slowly but surely
+      1 T-CORE-034 output is finite and never exceeds 1.0 under hostile use
+      1 T-CORE-035 silence without notes; release after note-off
+      1 T-CORE-036 latency and internal rate
+      1 T-CORE-037 pitch bend, mod wheel and velocity
+      1 T-CORE-050 parameter table equals D-020
+      1 T-CORE-051 sanitiseParam clamps, replaces NaN and rounds choices
+      1 T-CORE-052 control mappings for Drive and Position
+      1 T-CORE-053 state text round trip
+      1 T-CORE-054 hostile state text is rejected or sanitised, never trusted
+      1 T-CORE-055 MIDI-to-string allocation
+      1 assertions: 93 | 93 failed
+     88 due to unexpected exception with message:
+      5 due to unexpected exception with messages:
+      1 test cases: 28 | 28 failed
+
+## failure reasons
+      1   drive 0
+      1   drive 0.01
+      1   drive 0.3
+      1   drive 0.6
+      1   drive 1
+     88   not implemented
+
+## mxg_rt_tests
+      1   not implemented
+      1 T-RT-001 no allocation on the audio path after prepare
+      1 assertions: 2 | 1 passed | 1 failed
+      1 test cases: 2 | 1 passed | 1 failed
+
+## mxg_perf
+terminate called after throwing an instance of 'std::logic_error'
+  what():  not implemented
+(exit status below)
+
+## mxg_plugin_tests (xvfb)
+      4   not implemented
+      1 T-PLUG-001 parameters mirror the core table
+      1 T-PLUG-002 state round trip and malformed state
+      1 T-PLUG-003 processBlock renders a note and reports latency
+      1 T-PLUG-004 the editor creates one control per parameter
+      1 assertions: 4 | 4 failed
+      1 test cases: 4 | 4 failed
+
+## first plug-in build attempt errors (fixed: libxi-dev; PUBLIC linkage)
+fatal error: X11/extensions/XInput2.h: No such file or directory  -> apt-get install libxi-dev
+fatal error: juce_audio_processors/juce_audio_processors.h: No such file or directory (tests/plugin) -> link JUCE modules PUBLIC on the shared-code target
+mxg_perf exit=134 (non-zero: red)
+
+## meta checks (positive)
+freeze manifest OK
+check_freeze exit=0
+test headers OK
+check_headers exit=0
+workflows OK
+check_workflows exit=0
+wrote /tmp/tmpwsqrikrt/golden_data.inc: 408 lines, 276 regime cases
+golden fixtures reproduce
+check_golden exit=0
+check_render exit=1 (red: no render tool or demos yet)
+expected at least 8 demo event files, found 0
+
+## meta checks (planted failures; research/spikes/06-red/meta-negative.txt)
