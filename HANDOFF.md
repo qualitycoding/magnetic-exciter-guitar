@@ -8,7 +8,7 @@
 1. This file. 2. `plan/PROFILE.md`. 3. `plan/ASSUMPTIONS.md`. 4. `plan/DECISIONS.md` (the design; every frozen test quotes it). 5. `plan/PLAN.md` (steps). 6. `plan/GATES.md`. 7. `plan/ENVIRONMENT.md`. 8. `plan/TRACEABILITY.md`. 9. `tests/README.md`. 10. `research/PRIOR_KNOWLEDGE.md` (the prevention-rule checklist). 11. `premortem/RISK_REGISTER.md`. Background only: `research/`, `tools/oracle/`.
 
 ## Environment setup
-`plan/ENVIRONMENT.md` sections 1–3 (Linux packages, Python venv, build). The planning sandbox was a Claude Code cloud container classified `stable`; `S-000` re-probes it.
+`plan/ENVIRONMENT.md` sections 1–3 (Linux packages, Python venv, build). The planning sandbox was a Claude Code cloud container, first classified `stable`, reclassified `ephemeral` on 2026-12-09 after it was recycled during a pause; `S-000` re-probes it and, unless proven stable, follows `protocols/modules/ephemeral.md` (S-000 action 5).
 
 ## Running the frozen suite
 ```
