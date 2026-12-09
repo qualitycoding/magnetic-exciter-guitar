@@ -6,14 +6,14 @@ At a gate the implementer halts, writes `GATE-<id>.md` from the template in `HAN
 
 ## G-LISTEN — demo listening (S-LISTEN), round limit 3
 - **Trigger:** S-LISTEN action 2.
-- **Evidence bundle:** branch `evidence/G-LISTEN` (ten demo WAVs, `SHA256SUMS`, `README.md`), zip URL `https://github.com/qualitycoding/magnetic-exciter-guitar/archive/refs/heads/evidence/G-LISTEN.zip`; the frozen-test results of the commit; `docs/editor.png`.
+- **Evidence bundle:** branch `evidence/G-LISTEN` (twelve demo WAVs, `SHA256SUMS`, `README.md`), zip URL `https://github.com/qualitycoding/magnetic-exciter-guitar/archive/<evidence SHA>.zip` for the round's evidence commit; the frozen-test results of the commit; `docs/editor.png`.
 - **Questions:**
   1. Do demos 01–04 (EBow on guitar) sound like an EBow: slow swell, sustained bowed tone, string character? Which, if any, sound off, and how (too bright, too clean, synthetic, wrong attack, wrong pitch)?
   2. Does Harmonic mode (demo 05) give the overtone you expect from an EBow's harmonic mode? Is the octave the right choice as the default (the plan picks the 2nd partial, or the 3rd where the 2nd barely couples)?
   3. Does the sustainer chord (demo 07) behave like a mono-capture sustainer (one note takes over), and the polyphonic chord (demo 08) like a per-string sustainer?
   4. Bass (demo 09): is the slower bloom on low strings right? (The plan scales magnetic force by the square root of string mass, a calibration between the research document's "unnormalised force" and strings that never sustain; D-014.)
   5. Raw modes (demo 10): keep them as an option for the research document's fixed loop?
-  6. Level balance and dead notes (demos 11, 12, 09): does any note, string or topology sound much quieter or louder than the rest, distorted, or silent? Which?
+  6. Level balance and dead notes (demos 11, 12, 09): does any note, string, topology or mode sound much quieter or louder than the rest, distorted, or silent? Which? (Known: EBow Harmonic at fret 12 sits on the neck pickup's octave node and is quieter by design, D-019; top-fret notes on the mounted topologies, R-035.)
   7. Velocity (demo 04): is the loudness range enough? (Velocity scales the drive, which mainly changes how fast a note swells, not its final level; pre-mortem R-028.)
 - **Allowed responses:** `proceed`; `iterate: <notes>`; `proceed-with-rescope: <text>`; `add-references: <paths>`; `stop`; after round 3 also `override-round-limit: <reason>`.
 - **Branches:** `proceed` → S-INTEGRATE. `iterate` → skill iterate procedure, new round. `proceed-with-rescope` → record the rescope as a `D-###` in DECISIONS (implementer appendix), then S-INTEGRATE. `add-references` → blind-pair round per D-030 upgrade path. `stop` → `BLOCKED.md`; S-INTEGRATE is skipped (no pull request; the work stays on `impl-<run_id>`); S-RETRO and S-KNOW still run.

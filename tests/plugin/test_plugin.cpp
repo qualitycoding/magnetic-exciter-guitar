@@ -111,7 +111,9 @@ TEST_CASE("T-PLUG-005 oversized and tiny host buffers", "[plugin][audio]") {
 
 TEST_CASE("T-PLUG-006 MIDI handling", "[plugin][midi]") {
     JuceScope js;
-    {   // sample-accurate note start: silence before the event (plus the reported latency)
+    {   // sample-accurate note start: exact silence before the event; sound within the block after it. The linear-phase
+        // decimator (D-012) is symmetric about its 16-sample latency, so output may begin at the event itself
+        // (pre-mortem R-033); the peak follows the latency.
         MagneticExciterProcessor p;
         p.setPlayConfigDetails(0, 2, 48000.0, 512);
         p.prepareToPlay(48000.0, 512);
@@ -122,7 +124,8 @@ TEST_CASE("T-PLUG-006 MIDI handling", "[plugin][midi]") {
         midi.addEvent(juce::MidiMessage::noteOn(1, 55, 1.0f), 300);
         p.processBlock(buf, midi);
         const int lat = p.getLatencySamples();
-        for (int i = 0; i < 300 + lat && i < 512; ++i) CHECK(buf.getSample(0, i) == 0.f);
+        CHECK(lat == 16);
+        for (int i = 0; i < 300; ++i) CHECK(buf.getSample(0, i) == 0.f);
         bool any = false;
         for (int i = 300 + lat; i < 512; ++i) any = any || buf.getSample(0, i) != 0.f;
         CHECK(any);
@@ -176,5 +179,23 @@ TEST_CASE("T-PLUG-006 MIDI handling", "[plugin][midi]") {
         };
         const double f0 = zeroCrossFreq(run(8192)), f1 = zeroCrossFreq(run(16383));
         CHECK(std::fabs(1200 * std::log2(f1 / f0) - 200.0) < 10.0);
+        // CC 80 >= 64 selects Harmonic without changing the Mode parameter (D-018): G3 open on the EBow locks to
+        // partial 2 (spike 03 case ebow/guitar6/3/0/harmonic), an octave above the Normal pitch
+        MagneticExciterProcessor h;
+        h.setPlayConfigDetails(0, 2, 48000.0, 512);
+        h.prepareToPlay(48000.0, 512);
+        juce::AudioBuffer<float> hb(2, 512);
+        juce::MidiBuffer hm;
+        std::vector<float> hout;
+        hm.addEvent(juce::MidiMessage::controllerEvent(1, 80, 127), 0);
+        hm.addEvent(juce::MidiMessage::noteOn(1, 55, 1.0f), 0);
+        for (int b = 0; b < 230; ++b) {
+            hb.clear();
+            h.processBlock(hb, hm);
+            hm.clear();
+            for (int i = 0; i < 512; ++i) hout.push_back(hb.getSample(0, i));
+        }
+        CHECK(h.parameters().getRawParameterValue("mode")->load() == 0.f);
+        CHECK(std::fabs(1200 * std::log2(zeroCrossFreq(hout) / f0) - 1200.0) < 20.0);
     }
 }

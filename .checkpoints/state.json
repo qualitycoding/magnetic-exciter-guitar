@@ -79,5 +79,7 @@
  "evidence_dirs": [
   "research/spikes/"
  ],
- "refreeze_note": "Re-frozen 2026-12-09 before hand-over after the T2 cold read (research/coldread/coldread-2-T2.md): T-CORE-002 sign check conditional, T-CORE-010 centre-tap value, T-CORE-020 bound 3e-4, T-CORE-032 non-triviality guards, golden data moved to tools/oracle/data. Red against stubs re-run (93/93 fail); green against the spike 11 sketch for all non-engine tests (20/28)."
+ "refreeze_note": "Re-frozen after pre-mortem round 2 (T-CORE-030 comment, T-CORE-039, T-PLUG-006, check_golden.py; 376 regime cases).",
+ "premortem_rounds": 2,
+ "frozen_manifest_sha256": "053af90ec3892b709bb516eb1900e494fa335868647f5ac5583b8e25d6b1e680"
 }

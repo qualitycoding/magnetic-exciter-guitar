@@ -431,7 +431,10 @@ class StringState:
             xc = min(ex.pos_frac * self.scale, 0.9 * self.length - ex.coil_spacing / 2)
             xa, xs = xc - ex.coil_spacing / 2, xc + ex.coil_spacing / 2
         else:
-            xa, xs = ex.drive_frac * self.scale, ex.sense_frac * self.scale
+            # D-017 (pre-mortem R-035): at the top frets the driver at 0.25 x scale would sit on or past the fret;
+            # keep it within 0.9 of the sounding length, as for the EBow
+            xa = min(ex.drive_frac * self.scale, 0.9 * self.length - ex.coil_width / 2)
+            xs = ex.sense_frac * self.scale
         self.wa = mode_weights(xa, ex.coil_width, self.length, n)
         self.ws = mode_weights(xs, ex.coil_width, self.length, n)
         self.wp = mode_weights(pu.x, pu.width, self.length, n)

@@ -15,6 +15,6 @@ num = re.compile(r"-?\d+\.\d*(?:e[-+]?\d+)?|-?\d+e[-+]?\d+")
 same = num.sub("#", new) == num.sub("#", old)
 if same:
     a, b = [float(x) for x in num.findall(new)], [float(x) for x in num.findall(old)]
-    same = len(a) == len(b) and all(abs(x - y) <= 1e-12 * max(1.0, abs(x), abs(y)) for x, y in zip(a, b))
+    same = len(a) == len(b) and all(abs(x - y) <= 1e-12 * max(abs(x), abs(y)) or abs(x - y) <= 1e-300 for x, y in zip(a, b))
 print("golden fixtures reproduce (to 1e-12 relative)" if same else "golden fixtures differ from the generator output")
 sys.exit(0 if same else 1)

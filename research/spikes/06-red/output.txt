@@ -88,3 +88,6 @@ After the cold-read fixes: mxg_core_tests against stubs 28/28 test cases fail, 9
 
 ## Re-freeze after pre-mortem round 1 (2026-12-09)
 New tests T-CORE-038, T-CORE-039, T-PLUG-005, T-PLUG-006; regime data 332 cases; golden check compares numbers to 1e-12. Against stubs: mxg_core_tests 30/30 test cases fail (95/95 assertions); mxg_plugin_tests 6/6 fail. Against the spike 11 sketch: all 20 non-engine core test cases pass.
+
+## Re-freeze after pre-mortem round 2 (2026-12-09)
+Amended T-CORE-030 comment, T-CORE-039 (per-set calibrated medians, Normal and Harmonic), T-PLUG-006 (onset at the event, CC 80 case), check_golden.py (relative tolerance); regime data 376 cases. Against stubs: mxg_core_tests 95/95 assertions fail; mxg_plugin_tests 6/6 fail. Spike 11 sketch: all 20 non-engine core test cases pass.

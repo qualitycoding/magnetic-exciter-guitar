@@ -306,7 +306,7 @@ The cold read (3.6) and pre-mortem (Phase 4) work from this list.
 | L-20261004T162211Z-frozen-tests-drifted-from-harness | High | Tests frozen with their executable form and the generator script; thresholds cite generator outputs |
 | L-20261004T150500Z-cross-library-float-fix-regressed-passing-cases | High | Implementer runs the full suite after any shared-code change (HANDOFF rule) |
 | L-20261004T150400Z-interface-gap-found-only-by-implementing | High | Spike 11: a sketch implementation of every declared core function except Engine compiled and run green against the frozen tests before the re-freeze; Engine behaviour rests on the oracle (spike 03) — partial, recorded as R-003 |
-| L-20261004T150200Z-frozen-header-default-contradicted-fixture | High | T-META-004 compares constants shared between core headers and golden fixtures |
+| L-20261004T150200Z-frozen-header-default-contradicted-fixture | High | not applied as a test: T-META-004 checks workflows only; header constants are compared with the fixtures by the frozen T-CORE tests that use both (pre-mortem R-023) |
 | L-20261004T102003Z-window-semantics-off-by-one | High | not applied as a test; the analysis windows of T-CORE-030..033 state their sample ranges explicitly in code |
 | L-20261204T235900Z-anchor-text-duplicated-by-insert-edit | Medium | Checklist item (cold read 3.6 and pre-mortem 4.2 work from it) |
 | L-20261204T234400Z-review-evidence-kept-in-scratch-outside-the-repository | Medium | Checklist item (cold read 3.6 and pre-mortem 4.2 work from it) |

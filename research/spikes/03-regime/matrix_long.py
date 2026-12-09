@@ -11,7 +11,7 @@ prev = {}
 for f in sorted(glob.glob("research/spikes/03-regime/matrix-long*.jsonl")):
     for l in open(f):
         d = json.loads(l); prev[(d["topo"], d["inst"], d["string"], d["fret"], d["mode"], d["seconds"])] = d
-def ok(d, lim): return d["bloom_70_s"] is not None and d["bloom_70_s"] <= lim and (d["growth_db"] >= 20 or d["emf_rms_tail"] >= 0.01)
+def ok(d, lim): return d["bloom_70_s"] is not None and d["bloom_70_s"] <= lim and (d["growth_db"] >= 20 or d["emf_rms_tail"] >= 1e-3)
 todo = []
 for r in recs:
     k = (r["topo"], r["inst"], r["string"], r["fret"], r["mode"])

@@ -843,7 +843,7 @@
  },
  {
   "id": "C-027",
-  "claim": "With the EBow fixed in space (clamped to keep its sense coil within 0.9 of the sounding length) and 10x electronics gain for the mounted topologies, a note-tracking, phase-compensated cascade of two band-passes (Q 2) locks Normal to partial 1 and Harmonic to the chosen partial (2, or 3 when |c2| < 0.3 |c3|) in all 332 simulated (topology, instrument, string, fret, mode) cases (EBow frets up to 24); every case blooms to 70 % within 2.0 s of a 2.5 s run, or within 5.5 s of a 6 s run or 9.5 s of a 10 s run (slow bass cases), with growth >= 20 dB or a tail EMF >= 10 mV. Sustainer (mono capture) is covered only by spike 03b; Bass4 strings are identical to Bass5's E1..G2.",
+  "claim": "With the EBow fixed in space (clamped to keep its sense coil within 0.9 of the sounding length), the mounted drivers clamped likewise, and 10x electronics gain for the mounted topologies, a note-tracking, phase-compensated cascade of two band-passes (Q 2) locks Normal to partial 1 and Harmonic to the chosen partial (2, or 3 when |c2| < 0.3 |c3|) in 374 of the 376 simulated (topology, instrument, string, fret, mode) cases (EBow frets 0-24 sampled; Polyphonic and Lorentz frets 0, 7, 12, 24); the two exceptions, guitar E4 fret 24 Harmonic on Polyphonic and Lorentz, lock to partial 3 because partial 2 (2.64 kHz) lies past the 2 kHz sense roll-off. Every case blooms to 70 % within 2.0 s of a 2.5 s run, or within 5.5 s of a 6 s run or 9.5 s of a 10 s run, with growth >= 20 dB or a tail EMF >= 1 mV. Sustainer (mono capture) is covered only by spike 03b; Bass4 strings are identical to Bass5's E1..G2.",
   "kind": "numerical",
   "load_bearing": true,
   "sources": [

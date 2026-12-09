@@ -76,7 +76,7 @@ std::optional<StringFret> allocateString(Instrument inst, int midiNote, std::spa
 
 // ---- Engine ----------------------------------------------------------------------------------
 struct VoiceView {               // for the editor (read on the message thread from a snapshot, D-021)
-    bool sounding;
+    bool sounding;               // the string holds a note (note-on until its release); a releasing string is false (D-021)
     int fret;
     float level;                 // pickup-signal RMS of this string, linear
 };
@@ -100,7 +100,8 @@ public:
 
     // Real-time safe from here on: no allocation, no locks, no I/O (D-021).
     void setParam(ParamId id, float value);          // sanitised; stored at once (D-021); coefficients of sounding
-                                                      // strings recomputed at the next block boundary
+                                                      // strings recomputed at the next block boundary,
+                                                      // at most once per 32 host samples (D-021)
     void noteOn(int midiNote, float velocity);       // velocity 0..1; 0 behaves as noteOff
     void noteOff(int midiNote);
     // Plays a given string at a given fret (bypasses allocation; used by tests and the editor). velocity 0..1.

@@ -183,6 +183,8 @@ jobs:
           set -euo pipefail
           sudo apt-get update && sudo apt-get install -y g++-12 ninja-build
           curl -sSfL -o cm.tgz https://github.com/Kitware/CMake/releases/download/v3.22.6/cmake-3.22.6-linux-x86_64.tar.gz
+          # SHA-256 from Kitware's cmake-3.22.6-SHA-256.txt, read at planning time (pre-mortem R-020)
+          echo "09e1b34026c406c5bf4d1b053eadb3a8519cb360e37547ebf4b70ab766d94fbc  cm.tgz" | sha256sum -c -
           tar xzf cm.tgz
           CXX=g++-12 ./cmake-3.22.6-linux-x86_64/bin/cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF
           ./cmake-3.22.6-linux-x86_64/bin/cmake --build build -j 4
@@ -252,6 +254,7 @@ jobs:
     permissions:
       contents: write
     if: contains(github.event.head_commit.message, '[gate-evidence G-LISTEN]')
+    needs: [build-test, meta]
     runs-on: ubuntu-24.04
     concurrency: { group: listening-evidence, cancel-in-progress: false }
     steps:
@@ -262,16 +265,24 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ninja-build
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF -DMXG_BUILD_TESTS=OFF
           cmake --build build -j 4 --target mxg_render
-          mkdir -p ev
-          for f in demos/*.events; do ./build/mxg_render "$f" "ev/$(basename "${f%.events}").wav"; done
-          test "$(ls ev/*.wav | wc -l)" -ge 12
-          (cd ev && sha256sum *.wav > SHA256SUMS)
-          printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s. No reference recordings (plan D-030).\n' "$GITHUB_SHA" > ev/README.md
-          cd ev && git init -q && git checkout -q -b evidence/G-LISTEN && git add . && \
-            git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "G-LISTEN evidence for $GITHUB_SHA"
+          mkdir -p out
+          for f in demos/*.events; do ./build/mxg_render "$f" "out/$(basename "${f%.events}").wav"; done
+          test "$(ls out/*.wav | wc -l)" -ge 12
           # token passed in an HTTP header, never written into a URL (Rule 16; pre-mortem R-021)
           AUTH=$(printf 'x-access-token:%s' "${{ github.token }}" | base64 -w0)
-          git -c http.extraheader="AUTHORIZATION: basic $AUTH" push -f "https://github.com/${{ github.repository }}" evidence/G-LISTEN
+          URL="https://github.com/${{ github.repository }}"
+          mkdir ev && cd ev && git init -q
+          # append to the branch so earlier rounds stay in its history (no force push; pre-mortem R-021)
+          if git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch -q "$URL" evidence/G-LISTEN; then
+            git checkout -q -b evidence/G-LISTEN FETCH_HEAD && git rm -q -r --ignore-unmatch .
+          else
+            git checkout -q --orphan evidence/G-LISTEN
+          fi
+          cp ../out/*.wav . && sha256sum *.wav > SHA256SUMS
+          printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s. No reference recordings (plan D-030).\n' "$GITHUB_SHA" > README.md
+          git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "G-LISTEN evidence for $GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" push "$URL" evidence/G-LISTEN
+          echo "evidence commit: $(git rev-parse HEAD)"   # GATE-G-LISTEN.md links archive/<this SHA>.zip
 ```
 Note: the `meta` job fails until S-008 delivers the render tool; S-001's expectation lists it among the jobs allowed to be red before S-008 (stubs and missing tool), and S-011 requires it green.
 
