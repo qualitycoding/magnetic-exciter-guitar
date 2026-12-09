@@ -63,8 +63,12 @@ TEST_CASE("T-CORE-002 damping from two T60 values", "[core][damping]") {
         auto [s0, s1] = mxg::dampingFromT60(c.t60l, c.t60h, c.length, c.h);
         CHECK(relClose(s0, c.s0));
         CHECK(relClose(s1, c.s1));
-        CHECK(s0 >= 0.0);  // physical sign (research document s.1): T60 low > T60 high gives non-negative losses
+        // Signs (D-015): T60_low > T60_high always gives s1 >= 0; s0 is non-negative only when
+        // T60_high >= T60_low / h^2 and may be negative otherwise, while the fundamental's decay rate
+        // gamma_1 = s0 + s1 (pi/L)^2 = 3 ln 10 / T60_low stays positive.
         CHECK(s1 >= 0.0);
+        if (c.t60h >= c.t60l / (double(c.h) * c.h)) CHECK(s0 >= 0.0);
+        CHECK(std::fabs(s0 + s1 * std::pow(M_PI / c.length, 2) - 3 * std::log(10.0) / c.t60l) <= 1e-9 * (3 * std::log(10.0) / c.t60l));
     }
     CHECK_THROWS_AS(mxg::dampingFromT60(1.0, 2.0, 0.6477, 10), std::invalid_argument);
     CHECK_THROWS_AS(mxg::dampingFromT60(2.0, 0.0, 0.6477, 10), std::invalid_argument);
@@ -185,7 +189,7 @@ TEST_CASE("T-CORE-010 half-band decimator taps and latency", "[core][resample]")
         if (std::fabs(y) > peak) { peak = std::fabs(y); peakAt = n; }
     }
     CHECK(peakAt == mxg::HalfBandDecimator::kLatencyOut);
-    CHECK(std::fabs(peak - 0.5f) < 1e-6f);
+    CHECK(std::fabs(peak - golden::halfband_taps[32]) < 1e-6);  // centre tap 0.4999973 (firwin normalisation)
 }
 
 TEST_CASE("T-CORE-011 every filter stays stable across sample rates and corner extremes", "[core][filters]") {

@@ -186,6 +186,7 @@ jobs:
     container: alpine:3.22
     steps:
       - name: tools
+        shell: sh
         run: apk add --no-cache bash git cmake ninja g++ python3
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: core tests on musl

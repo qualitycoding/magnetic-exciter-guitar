@@ -82,3 +82,6 @@ check_render exit=1 (red: no render tool or demos yet)
 expected at least 8 demo event files, found 0
 
 ## meta checks (planted failures; research/spikes/06-red/meta-negative.txt)
+
+## Re-freeze 2026-12-09
+After the cold-read fixes: mxg_core_tests against stubs 28/28 test cases fail, 93/93 assertions fail ("not implemented"); against the spike 11 sketch 20/28 pass (all non-engine tests), see research/spikes/11-sketch/output.txt.

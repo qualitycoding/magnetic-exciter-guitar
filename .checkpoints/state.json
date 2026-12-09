@@ -1,6 +1,6 @@
 {
  "run_id": "20261205T104110Z-magnetic-exciter-vst-plan",
- "phase": "3",
+ "phase": "3.6",
  "completed": [
   "0",
   "1.1",
@@ -30,7 +30,7 @@
  "answers_applied": [
   "intake: Defaults (2026-12-05 10:40 UTC)"
  ],
- "frozen_manifest_hash": "f5896e98ff7600f44a27d78aecda03ec56c4256bc42ca28f8704f08a6db0523e",
+ "frozen_manifest_hash": "36c6d65f6e6f6075df4fbb2c79cdbcd5e4cad31566af689fff6f3c8c2333ee0e",
  "frozen_tests": [
   "T-CORE-001",
   "T-CORE-002",
@@ -78,5 +78,6 @@
  "candidate_decisions": [],
  "evidence_dirs": [
   "research/spikes/"
- ]
+ ],
+ "refreeze_note": "Re-frozen 2026-12-09 before hand-over after the T2 cold read (research/coldread/coldread-2-T2.md): T-CORE-002 sign check conditional, T-CORE-010 centre-tap value, T-CORE-020 bound 3e-4, T-CORE-032 non-triviality guards, golden data moved to tools/oracle/data. Red against stubs re-run (93/93 fail); green against the spike 11 sketch for all non-engine tests (20/28)."
 }

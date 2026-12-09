@@ -117,7 +117,9 @@ TEST_CASE("T-CORE-020 modal string reproduces the continuous impulse response in
         peak = std::max(peak, std::fabs(h));
         maxErr = std::max(maxErr, std::fabs(q[n] - h));
     }
-    CHECK(maxErr <= 1e-4 * peak);
+    // Bound 3e-4 x peak: float rounding of P (|P| ~ 1 - 4.5e-6 per sample) accumulates over 192 000 samples to
+    // about 7.6e-5 x peak when P itself is stored in float (cold read, 2026-12-09); 3e-4 leaves a 4x margin.
+    CHECK(maxErr <= 3e-4 * peak);
     // frequency from zero crossings over 4 s
     std::vector<double> zc;
     for (int n = 1; n < N; ++n) if (q[n - 1] < 0 && q[n] >= 0) zc.push_back((n - 1) + (-q[n - 1]) / (q[n] - q[n - 1]));
@@ -244,6 +246,11 @@ TEST_CASE("T-CORE-032 mono capture sustains only the tracked string", "[core][re
     };
     const auto on = run(mxg::paramSpec(ParamId::Drive).def), off = run(0.f);
     auto db = [](float x) { return 20.0 * std::log10(std::max(x, 1e-12f)); };
+    // Guard against a trivially true pass (lesson L-20261205T112000Z): every string was plucked, so in the
+    // exciter-off run every string must still carry signal, and in the on run the untracked strings must not
+    // have been silenced faster than their free decay (within 6 dB, spike 03b: 1-12 dB above free decay).
+    for (int s = 1; s <= 3; ++s) CHECK(off.strings[s].level > 0.f);
+    for (int s = 2; s <= 3; ++s) CHECK(db(on.strings[s].level) >= db(off.strings[s].level) - 6.0);
     CHECK(db(on.strings[1].level) - db(off.strings[1].level) >= 25.0);
     CHECK(db(on.strings[1].level) - std::max(db(on.strings[2].level), db(on.strings[3].level)) >= 15.0);
 }

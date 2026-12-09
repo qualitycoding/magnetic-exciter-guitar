@@ -3,7 +3,7 @@
 Usage (from the repository root):
     python tools/oracle/make_golden.py tests/golden/golden_data.inc
 Deterministic: the output depends only on the oracle sources, tools/oracle/params.py and
-research/spikes/03-regime/matrix-*.jsonl. CI regenerates it and compares bytes (T-META-002).
+tools/oracle/data/regime_matrix*.jsonl (the spike 03 matrix, copied so it travels to main with tools/oracle). CI regenerates it and compares bytes (T-META-002).
 Every expected value in tests/core comes from this file (lesson L-20261008T150700Z-reasoned-expected-value-wrong).
 """
 import glob
@@ -180,10 +180,10 @@ emit("};")
 # A case must establish its oscillation (growth >= 20 dB, 70 % bloom) within 2.0 s of a 2.5 s run, or else
 # within 5.5 s of the 6 s pass, or within 9.5 s of the 10 s pass (slow bass bloom, D-014); otherwise it fails.
 recs = []
-for fn in sorted(glob.glob("research/spikes/03-regime/matrix-[01].jsonl")):
+for fn in ["tools/oracle/data/regime_matrix.jsonl"]:   # copied from research/spikes/03-regime (travels to main, D-040)
     recs += [json.loads(l) for l in open(fn)]
 longs = {}
-for fn in sorted(glob.glob("research/spikes/03-regime/matrix-long*.jsonl")):
+for fn in ["tools/oracle/data/regime_matrix_long.jsonl"]:
     for l in open(fn):
         d = json.loads(l)
         longs[(d["topo"], d["inst"], d["string"], d["fret"], d["mode"], d["seconds"])] = d

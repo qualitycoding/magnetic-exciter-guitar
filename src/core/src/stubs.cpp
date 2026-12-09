@@ -14,6 +14,9 @@ double tensionForTuning(const StringSpec&, double) { MXG_NI; }
 std::pair<double, double> dampingFromT60(double, double, double, int) { MXG_NI; }
 ModalCoeffs modalCoeffs(double, double, double, double, double, double, double, double) { MXG_NI; }
 std::vector<double> modeWeights(double, double, double, std::size_t) { MXG_NI; }
+void modalCoeffsInto(ModalCoeffs&, double, double, double, double, double, double, double, double) { MXG_NI; }
+void modeWeightsInto(std::span<float>, double, double, double) { MXG_NI; }
+void pluckAmplitudesInto(std::span<float>, double, double, double) { MXG_NI; }
 void ModalString::prepare(std::size_t) { MXG_NI; }
 void ModalString::configure(const ModalCoeffs&, double, double, double, double) { MXG_NI; }
 std::size_t ModalString::numModes() const { MXG_NI; }

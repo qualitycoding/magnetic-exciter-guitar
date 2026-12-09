@@ -44,8 +44,14 @@ struct ModalCoeffs {
 // Modes p = 1..P with omega_p/(2 pi) < min(fCut, 0.45 fs) and gamma_p < omega_p (stops at the first that fails).
 ModalCoeffs modalCoeffs(double length, double mu, double tension, double ei, double s0, double s1,
                         double fs, double fCut);
+// Same, writing into `out` without allocating when each of its vectors already has capacity >= the mode count
+// (D-021: the engine reserves capacity in prepare() and calls this form on the audio thread).
+void modalCoeffsInto(ModalCoeffs& out, double length, double mu, double tension, double ei, double s0, double s1,
+                     double fs, double fCut);
 // Aperture-averaged mode shapes sin(p pi x/L) sinc(p w/(2L)) for p = 1..n (normalised sinc).
 std::vector<double> modeWeights(double x, double width, double length, std::size_t n);
+// Non-allocating forms (D-021): write out.size() values.
+void modeWeightsInto(std::span<float> out, double x, double width, double length);
 
 // One string, two polarisations (z toward the pickups, y parallel to the fretboard).
 // State update is the complex-rotation form of the impulse-invariant recursion (D-012):
@@ -74,8 +80,10 @@ public:
     void setExtraDamping(double extraGamma);
     void reset();
 
+// Private members below are a planning sketch; the implementer may change them (only the public API is the contract).
 private:
     std::vector<float> pr_, pi_, zr_[2], zi_[2], invWd_, kc_, lam_;
+    mutable std::vector<float> q_[2];
     std::size_t n_ = 0;
     float k_ = 0.f, fScale_ = 0.f, kcScale_ = 0.f;
     double extraDecay_ = 1.0;
@@ -83,6 +91,7 @@ private:
 
 // Triangular pluck of peak amplitude amp (m) at xPluck from the bridge: q_p = 2 amp sin(p pi a)/((p pi)^2 a (1-a)).
 std::vector<float> pluckAmplitudes(double xPluck, double length, double amp, std::size_t n);
+void pluckAmplitudesInto(std::span<float> out, double xPluck, double length, double amp);
 
 // ---- Nonlinear and filter blocks (D-013, D-016, D-019) ----------------------------------------
 // Novak et al. DAFx-18 eq. (6) shape with A = 1; z in metres. Derivative is eq. (9).
@@ -170,7 +179,7 @@ public:
     static constexpr int kTaps = 65;
     static constexpr int kLatencyOut = 16;
     // Pushes input samples x[2n] = x0 and x[2n+1] = x1 and returns y[n] = sum_k taps[k] x[2n+1-k]
-    // (k = 0..64, x[<0] = 0). An impulse at x[1] therefore peaks at y[16] with value taps[32] = 0.5.
+    // (k = 0..64, x[<0] = 0). An impulse at x[1] therefore peaks at y[16] with value taps[32] (0.4999973).
     float process(float x0, float x1);
     void reset();
     static const std::array<double, kTaps>& taps();

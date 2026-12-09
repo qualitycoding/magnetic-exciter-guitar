@@ -43,6 +43,14 @@ Implementing agents cannot modify, skip, mark as expected-failure, or weaken fro
 ## Lessons, knowledge, templates and the schema script
 During the run, lessons accumulate in `lessons/` and knowledge items in `knowledge/` on the implementation branch; at the end, after gate G-003, lessons go to the lesson store (`qualitycoding/Lessons`) and knowledge items to the knowledge store (`qualitycoding/knowledge`). Templates and the tag taxonomy: `plan/TEMPLATES.md`. Schema check: `python3 scripts/check_knowledge_schema.py` (run from the repository root; exit 0 = every entry valid).
 
+## External references (pinned)
+Read from `https://github.com/qualitycoding/skills/blob/3f33f54fa962ea91910d57d92a2365a7ae9a591f/<path>` (commit 3f33f54fa962ea91910d57d92a2365a7ae9a591f):
+- `protocols/modules/ephemeral.md` (S-000 action 5);
+- `skills/audio-blind-listening-validation/SKILL.md` (S-LISTEN iterate procedure and the blind-pair upgrade path);
+- `skills/mutation-testing-in-ci/SKILL.md` with its `references/` scripts, and `skills/mutation-sharding/SKILL.md` (S-MUTATE);
+- `skills/juce-plugin-glue-checks/SKILL.md`, `skills/audio-dsp-verification/SKILL.md` (S-009, S-006).
+Only the public API in `src/core/include/mxg/*.h` and `src/plugin/*.h` is the contract; private members there are a planning sketch you may change.
+
 ## Rules restated verbatim (protocol core v4.0)
 ### Rule 6
 

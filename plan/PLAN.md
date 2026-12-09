@@ -41,7 +41,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
   2. Write `.github/workflows/ci.yml` exactly as `plan/ENVIRONMENT.md` section 4 specifies (job names unique; matrix `fail-fast: false`).
   3. Run `python3 tests/meta/check_workflows.py` (T-META-004).
   4. Show T-META-004 can fail: copy `ci.yml` to `/tmp/bad.yml`, add `continue-on-error: true` to a step, place it in `.github/workflows/zz-bad.yml`, run the check, record the non-zero exit in `EXECUTION_LOG.md`, delete the file.
-  5. Push and open no pull request yet; read the first CI run (`gh run list --branch impl-$RUN --limit 1`, then `gh run view <id> --log-failed`). Expected at this point: core, rt and plugin tests fail (stubs); every build step and the meta jobs pass.
+  5. Push and open no pull request yet; read the first CI run (`gh run list --branch impl-$RUN --limit 1`, then `gh run view <id> --log-failed`). Expected at this point: core, rt and plugin tests fail (stubs); the `meta` job fails at its render check (no render tool until S-008); `perf-linux-x64` fails (stubs); every build step, `golden`, and the freeze, header and workflow checks of `meta` pass.
 - Outputs: `LICENSE`, `NOTICE.md`, `.gitignore`, `.gitattributes`, `README.md`, `.github/workflows/ci.yml`
 - Evidence produced: T-META-004 run
 - Done when: T-META-004 exits 0 on the real workflow and non-zero on the planted file; the CI run on `impl-$RUN` shows every job's build step green on all five platforms and the test steps red only with "not implemented"; run ID recorded in `.checkpoints/state.json`.
@@ -202,7 +202,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Actions: replace `src/plugin/PluginEditor.cpp`: one control per table row, generated from `parameterTable()` (rotary slider or combo box, attached with APVTS attachments), grouped as Instrument (instrument, scale), Exciter (topology, mode, drive, position, driver_bw, pluck), Strings (sustain, brightness, bend_range), Pickup (pickup_type, pickup_pos, aperture, coil_l_scale, coil_c_scale, volume, tone), Output (output_gain); a fretboard strip (24 frets, instrument's strings) drawing sounding strings, their frets, and the EBow/driver position from `latestView()` at 30 Hz; size 900 × 560, resizable with a fixed aspect. No editor code runs on the audio thread.
 - Outputs: `src/plugin/PluginEditor.cpp`
 - Evidence produced: T-PLUG-004 green; pluginval (T-PLUG-010) opens the editor
-- Done when: T-PLUG-004 passes under `xvfb-run -a` locally and in CI; screenshot `docs/editor.png` rendered by the standalone app under xvfb (`xvfb-run -a ./build/MagneticExciter_artefacts/Release/Standalone/"Magnetic Exciter" & sleep 5; import -window root docs/editor.png`) is committed and non-empty.
+- Done when: T-PLUG-004 passes under `xvfb-run -a` locally and in CI; screenshot `docs/editor.png` rendered by the standalone app under xvfb (`xvfb-run -a sh -c './build/MagneticExciter_artefacts/Release/Standalone/"Magnetic Exciter" & P=$!; sleep 8; import -window root docs/editor.png; kill $P'`) is committed and non-empty.
 - Checkpoint: `completed: [S-010]`
 - On failure: as S-009.
 - Gate: none
@@ -216,8 +216,8 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Depends on: S-007, S-008, S-010
 - Inputs: `.github/workflows/ci.yml`, ENVIRONMENT.md section 4
 - Actions:
-  1. Push; wait for the run; every job must be green, including `pluginval-*` (T-PLUG-010: `pluginval --strictness-level 8 --validate-in-process --timeout-ms 120000 --validate <VST3 path>` with the success line `ALL TESTS PASSED` asserted from the log, per knowledge item subject:pluginval), `sanitizers`, `oldest-toolchain`, `alpine`, `golden`, `meta`, `perf-linux-x64`.
-  2. Show the pluginval guard can fail: on a throwaway branch `impl-$RUN-neg`, make `getTailLengthSeconds` return NaN, push, confirm the pluginval step fails, delete the branch.
+  1. Push; wait for the run; every job must be green, including `pluginval-*` (T-PLUG-010: `pluginval --strictness-level 8 --timeout-ms 120000 --validate <VST3 path>`, exactly as the workflow step with the success line `ALL TESTS PASSED` asserted from the log, per knowledge item subject:pluginval), `sanitizers`, `oldest-toolchain`, `alpine`, `golden`, `meta`, `perf-linux-x64`.
+  2. Show the pluginval guard can fail: on a throwaway branch `impl-$RUN-neg`, make `processBlock` write NaN into the first sample of every block (pluginval's audio checks fail on non-finite output), push, confirm the pluginval step fails, delete the branch. If that run's pluginval step passes, record it in `DEVIATIONS.md` and use an editor that throws in its constructor instead.
 - Outputs: CI run IDs
 - Evidence produced: T-PLUG-010, T-META-001..005
 - Done when: one CI run on `impl-$RUN` has every job green; the negative run's pluginval step failed; both run IDs are in `.checkpoints/state.json`.
