@@ -82,7 +82,7 @@ std::vector<float> pluckAmplitudes(double xPluck, double length, double amp, std
 // ---- ModalString --------------------------------------------------------------------------------------------
 
 void ModalString::prepare(std::size_t maxModes) {
-    for (auto* v : {&pRe_, &pIm_, &pReE_, &pImE_, &invWd_, &wd_, &gam_, &lam_, &zr_[0], &zr_[1], &zi_[0], &zi_[1],
+    for (auto* v : {&pRe_, &pIm_, &pReE_, &pImE_, &invWd_, &wd_, &gam_, &lam_, &lamInv_, &lamInv2_, &zr_[0], &zr_[1], &zi_[0], &zi_[1],
                     &q_[0], &q_[1]})
         v->assign(maxModes, 0.f);
     n_ = 0;
@@ -116,6 +116,8 @@ void ModalString::configure(const ModalCoeffs& c, double fs, double mu, double l
         gam_[i] = static_cast<float>(g);
         invWd_[i] = static_cast<float>(1.0 / wd);
         lam_[i] = static_cast<float>(c.lambda[i]);
+        lamInv_[i] = static_cast<float>(c.lambda[i] / wd);            // lambda / wd: q term per unit Im z
+        lamInv2_[i] = static_cast<float>(c.lambda[i] / (wd * wd));    // lambda / wd^2: tension sum per unit (Im z)^2
     }
     for (std::size_t i = n; i < n_; ++i) zr_[0][i] = zr_[1][i] = zi_[0][i] = zi_[1][i] = 0.f;
     n_ = n;
@@ -131,38 +133,38 @@ void ModalString::step(float fz, float fy, std::span<const float> w) {
     if (n == 0) return;
     if (fy != 0.f) yActive_ = true;
     const float* MXG_RESTRICT wp = w.data();
-    const float* MXG_RESTRICT invWd = invWd_.data();
-    const float* MXG_RESTRICT lam = lam_.data();
+    const float* MXG_RESTRICT lamInv = lamInv_.data();
+    const float* MXG_RESTRICT lamInv2 = lamInv2_.data();
     const float* MXG_RESTRICT pr = pReE_.data();
     const float* MXG_RESTRICT pi = pImE_.data();
     float* MXG_RESTRICT zr0 = zr_[0].data();
     float* MXG_RESTRICT zi0 = zi_[0].data();
     const float k = k_;
 
-    // tension term: S = sum_m lambda_m (q_zm^2 + q_ym^2), eight interleaved partial sums so that the loop
-    // vectorises without reassociation flags and the result does not depend on the target
+    // tension term: S = sum_m lambda_m (q_zm^2 + q_ym^2) = sum lambda_m/wd_m^2 ((Im z_zm)^2 + (Im z_ym)^2), eight
+    // interleaved partial sums so that the loop vectorises without reassociation flags and the result does not
+    // depend on the target
     float acc[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     const float* MXG_RESTRICT zi1 = zi_[1].data();
     {
         std::size_t i = 0;
-        for (; i + 8 <= n; i += 8)
-            for (int j = 0; j < 8; ++j) {
-                const float qz = zi0[i + j] * invWd[i + j], qy = yActive_ ? zi1[i + j] * invWd[i + j] : 0.f;
-                acc[j] += lam[i + j] * (qz * qz + qy * qy);
-            }
-        for (int j = 0; i < n; ++i, ++j) {
-            const float qz = zi0[i] * invWd[i], qy = yActive_ ? zi1[i] * invWd[i] : 0.f;
-            acc[j] += lam[i] * (qz * qz + qy * qy);
+        if (yActive_) {
+            for (; i + 8 <= n; i += 8)
+                for (int j = 0; j < 8; ++j) acc[j] += lamInv2[i + j] * (zi0[i + j] * zi0[i + j] + zi1[i + j] * zi1[i + j]);
+            for (int j = 0; i < n; ++i, ++j) acc[j] += lamInv2[i] * (zi0[i] * zi0[i] + zi1[i] * zi1[i]);
+        } else {
+            for (; i + 8 <= n; i += 8)
+                for (int j = 0; j < 8; ++j) acc[j] += lamInv2[i + j] * (zi0[i + j] * zi0[i + j]);
+            for (int j = 0; i < n; ++i, ++j) acc[j] += lamInv2[i] * (zi0[i] * zi0[i]);
         }
     }
     const float s = ((acc[0] + acc[4]) + (acc[1] + acc[5])) + ((acc[2] + acc[6]) + (acc[3] + acc[7]));
-    const float kS = kcScale_ * s;
-    const float fzs = fScale_ * fz;
+    const float kSk = k * (kcScale_ * s);  // k * (EA/(4 mu)) * S
+    const float kf = k * (fScale_ * fz);   // k * 2 f/(mu L)
 
+    // a = Re z + k u with u = (2 f/(mu L)) w - (EA/(4 mu)) S lambda q
     for (std::size_t i = 0; i < n; ++i) {
-        const float q = zi0[i] * invWd[i];
-        const float u = fzs * wp[i] - kS * lam[i] * q;
-        const float a = zr0[i] + k * u;
+        const float a = zr0[i] + kf * wp[i] - kSk * lamInv[i] * zi0[i];
         const float b = zi0[i];
         zr0[i] = pr[i] * a - pi[i] * b;
         zi0[i] = pr[i] * b + pi[i] * a;
@@ -170,11 +172,9 @@ void ModalString::step(float fz, float fy, std::span<const float> w) {
     if (yActive_) {
         float* MXG_RESTRICT zr1 = zr_[1].data();
         float* MXG_RESTRICT zi1w = zi_[1].data();
-        const float fys = fScale_ * fy;
+        const float kfy = k * (fScale_ * fy);
         for (std::size_t i = 0; i < n; ++i) {
-            const float q = zi1w[i] * invWd[i];
-            const float u = fys * wp[i] - kS * lam[i] * q;
-            const float a = zr1[i] + k * u;
+            const float a = zr1[i] + kfy * wp[i] - kSk * lamInv[i] * zi1w[i];
             const float b = zi1w[i];
             zr1[i] = pr[i] * a - pi[i] * b;
             zi1w[i] = pr[i] * b + pi[i] * a;
@@ -182,12 +182,23 @@ void ModalString::step(float fz, float fy, std::span<const float> w) {
     }
 }
 
+namespace {
+// Dot product sum_i z[i] invWd[i] w[i] with eight interleaved partial sums: vectorises without reassociation flags
+// and gives the same result on every target.
+float readDot(const float* MXG_RESTRICT z, const float* MXG_RESTRICT invWd, const float* MXG_RESTRICT w, std::size_t n) {
+    float acc[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    std::size_t i = 0;
+    for (; i + 8 <= n; i += 8)
+        for (int j = 0; j < 8; ++j) acc[j] += z[i + j] * invWd[i + j] * w[i + j];
+    for (int j = 0; i < n; ++i, ++j) acc[j] += z[i] * invWd[i] * w[i];
+    return ((acc[0] + acc[4]) + (acc[1] + acc[5])) + ((acc[2] + acc[6]) + (acc[3] + acc[7]));
+}
+}  // namespace
+
 std::pair<float, float> ModalString::read(std::span<const float> w) const {
-    float a = 0.f, b = 0.f;
     const std::size_t n = std::min(n_, w.size());
-    for (std::size_t i = 0; i < n; ++i) a += zi_[0][i] * invWd_[i] * w[i];
-    if (yActive_)
-        for (std::size_t i = 0; i < n; ++i) b += zi_[1][i] * invWd_[i] * w[i];
+    const float a = readDot(zi_[0].data(), invWd_.data(), w.data(), n);
+    const float b = yActive_ ? readDot(zi_[1].data(), invWd_.data(), w.data(), n) : 0.f;
     return {a, b};
 }
 

@@ -87,7 +87,7 @@ private:
     // Structure of arrays, one entry per mode: P = exp((-gamma + i wd) k) as pRe_/pIm_ (base) and pRe_e_/pIm_e_
     // (with the release damping applied), wd and gamma for continuity on reconfiguration, state z = zr + i zi per
     // polarisation (q = zi / wd).
-    std::vector<float> pRe_, pIm_, pReE_, pImE_, invWd_, wd_, gam_, lam_, zr_[2], zi_[2];
+    std::vector<float> pRe_, pIm_, pReE_, pImE_, invWd_, wd_, gam_, lam_, lamInv_, lamInv2_, zr_[2], zi_[2];
     mutable std::vector<float> q_[2];
     std::size_t n_ = 0;
     float k_ = 0.f, fScale_ = 0.f, kcScale_ = 0.f;

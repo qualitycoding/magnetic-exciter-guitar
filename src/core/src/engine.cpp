@@ -555,8 +555,8 @@ double Engine::Impl::stepVoice(Voice& v, double ia, bool driven, double ie) {
     v.ms.step(static_cast<float>(f), 0.f, {v.wa.data(), n});
     const auto [uzp, uyp] = v.ms.read({v.wp.data(), n});
     v.disp = static_cast<double>(uzp);
-    const double phi = novakPsi(kPickupGap - static_cast<double>(uzp), ps.leq, ps.req) / (-dpsi0) *
-                       std::exp(-static_cast<double>(uyp) * static_cast<double>(uyp) / (2.0 * kSigmaY * kSigmaY));
+    double phi = novakPsi(kPickupGap - static_cast<double>(uzp), ps.leq, ps.req) / (-dpsi0);
+    if (uyp != 0.f) phi *= std::exp(-static_cast<double>(uyp) * static_cast<double>(uyp) / (2.0 * kSigmaY * kSigmaY));
     const double emf = v.phiPInit ? -(phi - v.phiPPrev) * fsInt : 0.0;
     v.phiPPrev = phi;
     v.phiPInit = true;
