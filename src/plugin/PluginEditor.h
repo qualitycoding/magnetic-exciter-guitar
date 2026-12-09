@@ -1,4 +1,4 @@
-// Editor (A-011, D-019): grouped controls generated from mxg::parameterTable() plus a fretboard strip.
+// Editor (A-011, D-020): grouped controls generated from mxg::parameterTable() plus a fretboard strip.
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>

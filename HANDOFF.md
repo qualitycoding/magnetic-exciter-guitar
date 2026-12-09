@@ -20,7 +20,7 @@ python3 tests/meta/check_freeze.py && python3 tests/meta/check_headers.py && pyt
 At hand-over every test fails with "not implemented" except T-RT-000 (the allocation counter's self-test) and T-META-001/002/003, which pass from the freeze, and T-META-004, which passes vacuously until S-001 adds the workflow (research/spikes/06-red/output.txt).
 
 ## Verifying the freeze
-`python3 tests/meta/check_freeze.py` (T-META-001) — equivalent to `sha256sum -c tests/FROZEN_MANIFEST.sha256` plus a check that no unlisted file exists under `tests/`. CI runs it in job `meta`, including on Windows line endings (`.gitattributes` pins `tests/**` to LF).
+`python3 tests/meta/check_freeze.py` (T-META-001) — equivalent to `sha256sum -c tests/FROZEN_MANIFEST.sha256` plus a check that no unlisted file exists under `tests/`. CI runs it in job `meta`, on Linux; `.gitattributes` (added in S-001) pins `tests/**` to LF so checkouts on Windows hash identically.
 
 ## Steps at a glance
 S-000 environment → S-001 scaffold and CI → S-002 tables, parameters, state, allocation → S-003 modal string → S-004 filters and nonlinear blocks → S-005 pickup network and decimator → S-006 engine → S-007 performance gate → S-008 render tool and demos → S-009 JUCE processor → S-010 editor → S-011 full CI green → S-REVIEW → S-ADVERSARIAL → S-MUTATE → S-LISTEN (gate G-LISTEN) → S-INTEGRATE (pull request; the owner merges) → S-RETRO → S-KNOW (gate G-003). The plan begins with `S-000`, includes `S-INTEGRATE` and ends with the closing steps `S-RETRO` and `S-KNOW`.
@@ -36,6 +36,16 @@ S-000 environment → S-001 scaffold and CI → S-002 tables, parameters, state,
 
 ## Immutability rule (2E.3)
 Implementing agents cannot modify, skip, mark as expected-failure, or weaken frozen tests.
+
+## Amendments: changing or adding frozen tests (2E.4)
+Restated verbatim from the protocol:
+
+4. **Test Challenge Rule:** If a frozen test or statement is found invalid during planning, discard the freeze and return to Phase 1 (re-research the claim behind it), then redo Phases 2–4. If found invalid during implementation, the implementer halts and writes `TEST_CHALLENGE.md` (item ID, evidence, proposed fix). The planning agent then runs an **amendment**: it re-runs only the challenged item and everything that depends on it (found through `plan/TRACEABILITY.md`), starting from the earliest phase the challenge affects (usually re-researching the claim in Phase 1), then re-freezes, re-runs the Phase 3.6 cold read and a Phase 4 pre-mortem round on the changed steps, and records the amendment as a decision `D-###`. The protocol is re-run from Phase 0 only if the challenge invalidates the Goal, Profiles, or Success Criteria.
+
+How this plan applies it. "Through the amendment machinery" (S-REVIEW, S-ADVERSARIAL, S-MUTATE, G-PERF `relax-to`, decision rules) always means:
+1. The implementer never edits `tests/` or `tests/FROZEN_MANIFEST.sha256`. To change an existing test it writes `TEST_CHALLENGE.md`; to add a test it writes `TEST_PROPOSALS.md` (one section per proposed test: ID `T-<AREA>-<next free number>`, the decision or finding it enforces, the input, the expected result and its source, and a draft of the code). It commits, pushes, and halts that line of work (other independent steps may continue).
+2. The planning agent (a fresh T2 agent if the original is unavailable) reviews the proposal, writes or changes the test file with the FROZEN header naming the decision it enforces, adds the row to `plan/TRACEABILITY.md`, shows it red against the current code where it targets a defect, **appends** lines to `tests/FROZEN_MANIFEST.sha256` (changed lines only for a challenged test), records the amendment as a new `D-###`, runs the cold read and one pre-mortem round on the changed steps, and commits to `impl-<run_id>` with the message `amendment D-###: <summary>`.
+3. The implementer pulls, re-runs T-META-001 and the full suite, and continues.
 
 ## Execution log
 `EXECUTION_LOG.md`: one line per step attempt — UTC time, step ID, attempt number, outcome (`pass`, `fail`, `blocked`), commit hash, short note. Written as each attempt ends, never back-filled.

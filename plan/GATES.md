@@ -14,7 +14,7 @@ At a gate the implementer halts, writes `GATE-<id>.md` from the template in `HAN
   4. Bass (demo 09): is the slower bloom on low strings right? (The plan scales magnetic force by the square root of string mass, a calibration between the research document's "unnormalised force" and strings that never sustain; D-014.)
   5. Raw modes (demo 10): keep them as an option for the research document's fixed loop?
 - **Allowed responses:** `proceed`; `iterate: <notes>`; `proceed-with-rescope: <text>`; `add-references: <paths>`; `stop`; after round 3 also `override-round-limit: <reason>`.
-- **Branches:** `proceed` → S-INTEGRATE. `iterate` → skill iterate procedure, new round. `proceed-with-rescope` → record the rescope as a `D-###` in DECISIONS (implementer appendix), then S-INTEGRATE. `add-references` → blind-pair round per D-030 upgrade path. `stop` → `BLOCKED.md`, S-INTEGRATE with route `leave-on-branch`.
+- **Branches:** `proceed` → S-INTEGRATE. `iterate` → skill iterate procedure, new round. `proceed-with-rescope` → record the rescope as a `D-###` in DECISIONS (implementer appendix), then S-INTEGRATE. `add-references` → blind-pair round per D-030 upgrade path. `stop` → `BLOCKED.md`; S-INTEGRATE is skipped (no pull request; the work stays on `impl-<run_id>`); S-RETRO and S-KNOW still run.
 - **Blocks:** S-INTEGRATE. **Continues meanwhile:** S-MUTATE.
 
 ## G-PERF — performance target cannot be met (S-007), only if triggered

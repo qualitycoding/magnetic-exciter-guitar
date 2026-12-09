@@ -45,7 +45,7 @@ cmake --build build -j
 xvfb-run -a ./build/mxg_plugin_tests        # Linux; plain ./build/mxg_plugin_tests on macOS/Windows
 ./build/mxg_perf 0.25                        # gating only in job perf-linux-x64
 python3 tests/meta/check_freeze.py
-python3 tests/meta/check_golden.py           # needs section 2
+.venv/bin/python tests/meta/check_golden.py # needs section 2
 python3 tests/meta/check_headers.py
 python3 tests/meta/check_workflows.py
 python3 tests/meta/check_render.py build/mxg_render
@@ -62,7 +62,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 defaults:
   run:
     shell: bash
@@ -115,12 +115,12 @@ jobs:
         run: |
           set -euo pipefail
           B=build; [ "${{ runner.os }}" = "Windows" ] && B=build/Release
-          "$B/mxg_rt_tests"
+          "$B/mxg_rt_tests" --reporter console --reporter junit::out=rt-tests.xml
       - name: plugin tests
         run: |
           set -euo pipefail
           B=build; [ "${{ runner.os }}" = "Windows" ] && B=build/Release
-          if [ "${{ runner.os }}" = "Linux" ]; then xvfb-run -a "$B/mxg_plugin_tests"; else "$B/mxg_plugin_tests"; fi
+          if [ "${{ runner.os }}" = "Linux" ]; then xvfb-run -a "$B/mxg_plugin_tests" --reporter console --reporter junit::out=plugin-tests.xml; else "$B/mxg_plugin_tests" --reporter console --reporter junit::out=plugin-tests.xml; fi
       - name: pluginval
         if: matrix.pluginval != 'none'
         run: |
@@ -131,7 +131,7 @@ jobs:
             Windows) SUM=c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab ;;
           esac
           curl -sSfL -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ matrix.pluginval }}.zip"
-          echo "$SUM  pv.zip" | sha256sum -c -
+          if [ "${{ runner.os }}" = "macOS" ]; then echo "$SUM  pv.zip" | shasum -a 256 -c -; else echo "$SUM  pv.zip" | sha256sum -c -; fi
           unzip -q pv.zip -d pv
           VST=$(find build -name "Magnetic Exciter.vst3" -maxdepth 6 -type d | head -n 1)
           test -n "$VST"
@@ -150,6 +150,8 @@ jobs:
           name: reports-${{ matrix.id }}
           path: |
             core-tests.xml
+            rt-tests.xml
+            plugin-tests.xml
             pluginval.log
           if-no-files-found: error
   sanitizers:
@@ -237,6 +239,8 @@ jobs:
           .venv/bin/pip install numpy==2.3.5 scipy==1.16.3 sympy==1.14.0 soundfile==0.13.1
           .venv/bin/python tests/meta/check_golden.py
   listening-evidence:
+    permissions:
+      contents: write
     if: contains(github.event.head_commit.message, '[gate-evidence G-LISTEN]')
     runs-on: ubuntu-24.04
     concurrency: { group: listening-evidence, cancel-in-progress: false }
@@ -264,10 +268,11 @@ Note: the `meta` job fails until S-008 delivers the render tool; S-001's expecta
 sudo apt-get update && sudo apt-get install -y clang-19 llvm-19 lld-19
 gh release view 0.39.1 --repo mull-project/mull --json assets --jq '.assets[].name'   # list the assets
 gh release download 0.39.1 --repo mull-project/mull --pattern "*mull-19*ubuntu*24.04*amd64*.deb" --output mull.deb   # exactly one match expected; otherwise apply the Mull decision rule
+sha256sum mull.deb | tee mull.deb.sha256   # recorded in reviews/MUTATION.md and pinned in mutation.yml thereafter
 sudo apt-get install -y ./mull.deb
 mull-runner --version     # must print 0.39.1 and /usr/lib/mull-ir-frontend-19
 ```
-The asset file name is read from the release page at S-MUTATE time (the planning sandbox could not reach the release asset listing, 403); this is why the step begins with this verification and has a decision rule.
+These commands run in a workflow job with `GH_TOKEN: ${{ github.token }}` (`gh` GraphQL commands are blocked inside Claude Code sessions, so they are not run locally). The asset file name is read at S-MUTATE time (the planning sandbox could not reach the release asset listing, 403); this is why the step begins with this verification and has a decision rule.
 
 ## 6. NOTICE.md text
 ```
