@@ -23,6 +23,14 @@ void* operator new(std::size_t n) {
     throw std::bad_alloc();
 }
 void* operator new[](std::size_t n) { return operator new(n); }
+// The nothrow forms are replaced too: libstdc++ (std::stable_sort via get_temporary_buffer, as used by Catch2) calls
+// them, and under AddressSanitizer an unreplaced nothrow new paired with the free() below is an alloc-dealloc-mismatch
+// (owner-authorised amendment 2026-12-09, TEST_CHALLENGE.md).
+void* operator new(std::size_t n, const std::nothrow_t&) noexcept {
+    if (g_watch) ++g_count;
+    return std::malloc(n ? n : 1);
+}
+void* operator new[](std::size_t n, const std::nothrow_t& t) noexcept { return operator new(n, t); }
 void operator delete(void* p) noexcept { std::free(p); }
 void operator delete[](void* p) noexcept { std::free(p); }
 void operator delete(void* p, std::size_t) noexcept { std::free(p); }
