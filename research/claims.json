@@ -852,7 +852,7 @@
     "doi": "",
     "title": "Planning spike 03-regime",
     "version": "",
-    "locator": "matrix.py; matrix-*.jsonl; summary in output.txt",
+    "locator": "matrix.py; matrix-*.jsonl; tools/oracle/data/regime_matrix*.jsonl (recount reproduces every figure, assumption audit)",
     "accessed": "2026-12-05",
     "tier": 1
    }
@@ -867,7 +867,7 @@
  },
  {
   "id": "C-028",
-  "claim": "The ideal-core reluctance constant mu0 N^2 A/4 drives strings far past a 3 mm gap; an efficiency of 0.02 (with mass exponent 0.5) gives sub-millimetre amplitudes and guitar EBow 70 % bloom of 1.2-1.7 s. The efficiency is a calibration with no published source.",
+  "claim": "The ideal-core reluctance constant mu0 N^2 A/4 drives strings far past a 3 mm gap; an efficiency of 0.02 (with mass exponent 0.5) gives sub-millimetre amplitudes and EBow Normal 70 % bloom of 1.18-1.43 s on guitar and 1.25-2.09 s on bass5 (2.87 s at fret 20 in the 6 s run), per the committed matrix; earlier figures (1.06 s spike 10, 1.18-1.73 s in the frozen T-CORE-033 header) are superseded. The efficiency is a calibration with no published source.",
   "kind": "numerical",
   "load_bearing": true,
   "sources": [
@@ -1006,9 +1006,8 @@
   "confidence": "corroborated",
   "evidence_class": "n/a",
   "contradicted_by": [],
-  "informs": [
-   "T-CORE-054"
-  ]
+  "informs": [],
+  "note": "background only: the state format (D-020) is the core's own text and does not use JUCE ValueTree (assumption audit AA-03)"
  },
  {
   "id": "C-033",
@@ -1071,7 +1070,7 @@
   "id": "C-035",
   "claim": "EBow harmonic mode sounds about an octave above the fundamental.",
   "kind": "policy",
-  "load_bearing": false,
+  "load_bearing": true,
   "sources": [
    {
     "url": "https://en.wikipedia.org/wiki/EBow",

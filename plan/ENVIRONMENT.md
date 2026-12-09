@@ -53,7 +53,7 @@ python3 tests/meta/check_render.py build/mxg_render
 The configure and build commands, `mxg_core_tests`, `mxg_rt_tests` and `mxg_perf` were run in spike 06 against the stubs (red); the plug-in test target was built in spike 06 (see output). On Windows the job uses the Visual Studio generator (`-G "Visual Studio 17 2022" -A x64`, build with `--config Release`), so no third-party action is needed to set up the compiler; executables are under `build/Release/` with `.exe`.
 
 ## 4. Workflow `.github/workflows/ci.yml`
-Written in S-001 exactly as follows (job names are unique; T-META-004 lints it).
+On macOS `CMAKE_OSX_DEPLOYMENT_TARGET` is left unset or set to 13.3 or later (Apple libc++ floating-point `std::to_chars`, used by the state format; assumption audit AA-07; the macOS jobs detect a violation). `ci.yml` is written in S-001 exactly as follows (job names are unique; T-META-004 lints it).
 
 ```yaml
 name: ci
