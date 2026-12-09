@@ -8,7 +8,7 @@ At a gate the implementer halts, writes `GATE-<id>.md` from the template in `HAN
 - **Trigger:** S-LISTEN action 2.
 - **Evidence bundle:** branch `evidence/G-LISTEN` (twelve demo WAVs, `SHA256SUMS`, `README.md`), zip URL `https://github.com/qualitycoding/magnetic-exciter-guitar/archive/<evidence SHA>.zip` for the round's evidence commit; the frozen-test results of the commit; `docs/editor.png`. A response `add-references: <paths or links>` (D-043) switches S-LISTEN to blind pairs.
 - **Questions:**
-  1. Do demos 01–04 (EBow on guitar) sound like an EBow : slow swell, sustained bowed tone, string character? Which, if any, sound off, and how (too bright, too clean, synthetic, wrong attack, wrong pitch)?
+  1. Do demos 01–04 (EBow on guitar) sound like an EBow: slow swell, sustained bowed tone, string character? Which, if any, sound off, and how (too bright, too clean, synthetic, wrong attack, wrong pitch)?
   2. Does Harmonic mode (demo 05) give the overtone you expect from an EBow's harmonic mode? Is the octave the right choice as the default (the plan picks the 2nd partial, or the 3rd where the 2nd barely couples)?
   3. Does the sustainer chord (demo 07) behave like a mono-capture sustainer (one note takes over), and the polyphonic chord (demo 08) like a per-string sustainer?
   4. Bass (demo 09): is the slower bloom on low strings right? (The plan scales magnetic force by the square root of string mass, a calibration between the research document's "unnormalised force" and strings that never sustain; D-014.)

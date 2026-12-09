@@ -290,19 +290,19 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Tier: T3
 - Profile: software (audio flag)
 - Depends on: S-008, S-011
-- Inputs: D-030, D-031, skill audio-blind-listening-validation
+- Inputs: D-030, D-031, D-043, skill audio-blind-listening-validation
 - Actions:
   1. Push a commit whose message contains `[gate-evidence G-LISTEN]`; the CI job `listening-evidence` renders the twelve demos and adds them with `SHA256SUMS` and `README.md` (source commit and file list; each demo's settings are its `demos/*.events` file at that commit) as a new commit on the branch `evidence/G-LISTEN` (no reference audio has been obtained, D-030, D-043); earlier rounds stay in its history; record the evidence commit SHA.
   2. Write `GATE-G-LISTEN.md` (template 3.3) with the zip URL `https://github.com/qualitycoding/magnetic-exciter-guitar/archive/<evidence SHA>.zip` (immutable; pre-mortem R-021), per-file raw URLs and the questions of `plan/GATES.md` G-LISTEN; commit, push, report in chat; wait.
   3. On `iterate: <notes>`: follow the skill's iterate procedure (measure what was named at 1 ms resolution, one general-mechanism change per difference, re-run all frozen tests, re-render, round + 1; at most 3 rounds).
-  4. On `add-references: <paths or links>`: follow D-043 (link records in `references/LINKS.json`, files only in git-ignored `.refs/`, `scripts/check_reference_publish.py` run by `listening-evidence` before its push and shown failing once on a planted private reference), then build 12 blind pairs per the skill (cut at detected onsets, new seed, pass ≤ 8 of 12 correct); pairs reach the owner privately unless every reference is redistributable.
+  4. On `add-references: <paths or links>`: follow D-043 (link records in `references/LINKS.json`, files only in git-ignored `.refs/`, `scripts/check_reference_publish.py` run by `listening-evidence` before its push and shown failing once on a planted private reference), then the owner builds the 12 blind pairs on their own computer with `scripts/make_blind_pairs.py` (cut at detected onsets, new seed, pass ≤ 8 of 12 correct; only the answer key's sha256 is committed), unless every reference is redistributable.
 - Outputs: `GATE-G-LISTEN[-rN].md`, branch `evidence/G-LISTEN`
 - Evidence produced: listener responses
-- Done when: `GATE-G-LISTEN*.md` has `Status: ANSWERED` with response `proceed` or `proceed-with-rescope: <text>`.
+- Done when: `GATE-G-LISTEN*.md` has `Status: ANSWERED` with response `proceed` or `proceed-with-rescope: <text>`; after any `add-references`, also: every `references/LINKS.json` record has all D-043 fields, `check_reference_publish_test.py` passed (exact and trimmed copies rejected), the pre-push hook is installed, and no reference-derived file is in the repository (`git log --all --stat` shows none).
 - Checkpoint: `listen_rounds: N`
 - On failure: `stop` → write `BLOCKED.md`, skip S-INTEGRATE (no pull request; the work stays on `impl-$RUN`) and go to S-RETRO.
 - Gate: G-LISTEN
-- Relevant decisions/claims: D-030, D-031, C-034, C-035, C-038
+- Relevant decisions/claims: D-030, D-031, D-043, C-034, C-035, C-038
 - Lessons applied: L-20261203T101300Z-coarse-onset-metrics-hid-the-heard-cue, L-20261106T180300Z-twelve-pairs-too-noisy-to-steer-iteration
 - Exclusive resources: none
 
