@@ -78,3 +78,18 @@ Working list from which R7 compiled the source register `knowledge/K-20261205T11
 - ERH pack 2113, groovelator 413522, alomsound 617631, StudioOneThirtyOne 571417 — not used (no licence shown, or processed)
 - Pianobook EBow libraries — not used (no-redistribution terms; most processed)
 - Internet Archive albums and bootlegs; BandLab Jagged Tones pack — not used (full mixes or no licence shown)
+
+### Owner-supplied search: references for the sustainer, polyphonic and Lorentz topologies (Gemini report, 2026-12-09)
+Lead list only; none used as a reference (D-044 keeps REF-01..03). Kept here so the items can be found later; the owner may listen to any of them outside the plan.
+- https://www.pianobook.co.uk/packs/aeon-guitar/ (Richard McCormick) — not used: TC Aeon handheld device, recorded DI then through a virtual amp; no specific licence on the page, Pianobook general terms (no redistribution), free account needed. Possible private reference via `add-references`, listening only (page read 2026-12-09)
+- http://www.vibesware.com/downloads.html (GR-Junior, GR-1 demos, some DI) — not used: copyright notice only, terms not read (page unreachable 2026-12-09)
+- https://www.sustainiac.com/sounds.htm — not used: manufacturer demo page, no licence; background only
+- https://github.com/brianthornock/StealthSustainer — background (open-source sustainer schematics); not audio
+- https://www.premierguitar.com/moog-guitar-demo; https://www.youtube.com/watch?v=G1-zAYRVLLI — not used: Moog Guitar video demo (polyphonic sustain and damping)
+- https://www.youtube.com/watch?v=rDaKfG3-dtA; https://www.youtube.com/watch?v=crn-m6J7qcc; https://cdm.link/how-an-acoustic-synth-wants-to-change-the-way-you-think-about-guitars-videos/ — not used: Vo-96 video demos (polyphonic, piezo-recorded acoustic)
+- https://www.youtube.com/watch?v=ed6pSAxVEts; https://rorymurphy.net/aspects; https://www.thesenewpuritans.com/m-r-p/ — not used: Magnetic Resonator Piano (piano strings and soundboard; behaviour only)
+- https://github.com/Intelligent-Instruments-Lab/iimrp; https://huggingface.co/anira-project/rave-magnetic-resonator-piano — not used: MRP control software and a neural model, not recordings
+- https://nime.org/proceedings/2026/nime2026_71.pdf; https://github.com/aschmidt99/LTDM_NIME2026 — background for the Lorentz topology (LTDM, collocated sensing and actuation); videos only; repository unreachable 2026-12-09
+- https://eprints.whiterose.ac.uk/id/eprint/245192/1/ECHO-8-Fusi-and-McLaughlin-Defamiliarisation-of-a-string-instrument-through-Lorentz-force-actuation.pdf (with YouTube clips l38YdzsatXA, DBriPlO0Vc, _-tOy_n_bBI, 5fPAYXxf2q0) — background for the Lorentz topology; videos only
+- https://spiral.imperial.ac.uk/server/api/core/bitstreams/49160574-e67f-4e94-8a90-7f6859af3a24/content (Sparksichord); https://artsengine.engin.umich.edu/science_as_art/lorentz-lap-brass/ — background: open-loop Lorentz actuation on brass strings (non-ferrous, unlike the plan's steel strings)
+- https://www.youtube.com/watch?v=wpsXy8z0RGA; https://www.youtube.com/watch?v=5mOhg0gz9DI — not used: electro-acoustic string exciter videos
