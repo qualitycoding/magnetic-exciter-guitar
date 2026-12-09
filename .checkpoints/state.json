@@ -2,7 +2,8 @@
  "run_id": "20261205T104110Z-magnetic-exciter-vst-plan",
  "phase": "implementation",
  "completed": [
-  "S-000"
+  "S-000",
+  "S-001-scaffold"
  ],
  "profiles": [
   "software"

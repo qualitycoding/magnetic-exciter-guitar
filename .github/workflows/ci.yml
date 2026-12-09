@@ -1,0 +1,232 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  build-test:
+    timeout-minutes: 90
+    name: build-test-${{ matrix.id }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: linux-x64,   os: ubuntu-24.04,     pluginval: Linux,   gen: Ninja }
+          - { id: linux-arm64, os: ubuntu-24.04-arm, pluginval: none,    gen: Ninja }
+          - { id: windows-x64, os: windows-2022,     pluginval: Windows, gen: "Visual Studio 17 2022" }
+          - { id: macos-arm64, os: macos-15,         pluginval: macOS,   gen: Ninja }
+          - { id: macos-x64,   os: macos-15-intel,   pluginval: macOS,   gen: Ninja }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: linux packages
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev libglu1-mesa-dev mesa-common-dev libegl-dev ninja-build xvfb
+      - name: macos packages
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: toolchain versions
+        run: |
+          set -euo pipefail
+          cmake --version
+          echo "ImageOS=${ImageOS:-} ImageVersion=${ImageVersion:-}"
+      - name: configure
+        run: |
+          set -euo pipefail
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+          else
+            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          fi
+      - name: build
+        run: cmake --build build --config Release -j 4
+      - name: core tests
+        run: |
+          set -euo pipefail
+          B=build; [ "${{ runner.os }}" = "Windows" ] && B=build/Release
+          "$B/mxg_core_tests" --reporter console --reporter junit::out=core-tests.xml
+          test -s core-tests.xml
+      - name: rt tests
+        run: |
+          set -euo pipefail
+          B=build; [ "${{ runner.os }}" = "Windows" ] && B=build/Release
+          "$B/mxg_rt_tests" --reporter console --reporter junit::out=rt-tests.xml
+      - name: plugin tests
+        run: |
+          set -euo pipefail
+          B=build; [ "${{ runner.os }}" = "Windows" ] && B=build/Release
+          if [ "${{ runner.os }}" = "Linux" ]; then xvfb-run -a "$B/mxg_plugin_tests" --reporter console --reporter junit::out=plugin-tests.xml; else "$B/mxg_plugin_tests" --reporter console --reporter junit::out=plugin-tests.xml; fi
+      - name: pluginval
+        if: matrix.pluginval != 'none'
+        run: |
+          set -euo pipefail
+          case "${{ matrix.pluginval }}" in
+            Linux)   SUM=c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352 ;;
+            macOS)   SUM=3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f ;;
+            Windows) SUM=c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab ;;
+          esac
+          curl -sSfL -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ matrix.pluginval }}.zip"
+          if [ "${{ runner.os }}" = "macOS" ]; then echo "$SUM  pv.zip" | shasum -a 256 -c -; else echo "$SUM  pv.zip" | sha256sum -c -; fi
+          unzip -q pv.zip -d pv
+          VST=$(find build -name "Magnetic Exciter.vst3" -maxdepth 6 -type d | head -n 1)
+          test -n "$VST"
+          case "${{ runner.os }}" in
+            Linux)   PV=pv/pluginval ;;
+            macOS)   PV=pv/pluginval.app/Contents/MacOS/pluginval ;;
+            Windows) PV=pv/pluginval.exe ;;
+          esac
+          PRE=""; [ "${{ runner.os }}" = "Linux" ] && PRE="xvfb-run -a"
+          $PRE "$PV" --strictness-level 8 --timeout-ms 120000 --validate "$VST" 2>&1 | tee pluginval.log
+          grep -q "ALL TESTS PASSED" pluginval.log
+      - name: reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.id }}
+          path: |
+            core-tests.xml
+            rt-tests.xml
+            plugin-tests.xml
+            pluginval.log
+          if-no-files-found: error
+  sanitizers:
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: build with ASan and UBSan
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y ninja-build clang-18
+          CC=clang-18 CXX=clang++-18 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMXG_BUILD_PLUGIN=OFF -DMXG_SANITIZE=ON
+          cmake --build build -j 4
+      - name: run
+        run: |
+          set -euo pipefail
+          export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+          ./build/mxg_core_tests "~[slow]"
+          ./build/mxg_core_tests "[robustness]"
+          ./build/mxg_rt_tests
+  oldest-toolchain:
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: cmake 3.22.6 and g++-12
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y g++-12 ninja-build
+          curl -sSfL -o cm.tgz https://github.com/Kitware/CMake/releases/download/v3.22.6/cmake-3.22.6-linux-x86_64.tar.gz
+          # SHA-256 from Kitware's cmake-3.22.6-SHA-256.txt, read at planning time (pre-mortem R-020)
+          echo "09e1b34026c406c5bf4d1b053eadb3a8519cb360e37547ebf4b70ab766d94fbc  cm.tgz" | sha256sum -c -
+          tar xzf cm.tgz
+          CXX=g++-12 ./cmake-3.22.6-linux-x86_64/bin/cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF
+          ./cmake-3.22.6-linux-x86_64/bin/cmake --build build -j 4
+          ./build/mxg_core_tests "~[slow]"
+  alpine:
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    container: alpine:3.22
+    steps:
+      - name: tools
+        shell: sh
+        run: apk add --no-cache bash git cmake ninja g++ python3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: core tests on musl
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF
+          cmake --build build -j 4
+          ./build/mxg_core_tests "~[slow]"
+  perf-linux-x64:
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: build and gate
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF
+          cmake --build build -j 4 --target mxg_perf
+          nproc; grep -m1 "model name" /proc/cpuinfo
+          # three runs; the gate uses the median (pre-mortem R-025)
+          for i in 1 2 3; do ./build/mxg_perf 100 | tee -a perf.txt; done
+          python3 -c "import re,sys; v=sorted(float(x) for x in re.findall(r'realtime_fraction=([0-9.]+)', open('perf.txt').read())); print('median', v[1]); sys.exit(0 if len(v)==3 and v[1] <= 0.25 else 1)"
+  meta:
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: freeze, headers, workflows, render
+        run: |
+          set -euo pipefail
+          python3 tests/meta/check_freeze.py
+          python3 tests/meta/check_headers.py
+          python3 tests/meta/check_workflows.py
+          if [ -f tools/render/main.cpp ]; then
+            sudo apt-get update && sudo apt-get install -y ninja-build
+            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF -DMXG_BUILD_TESTS=OFF
+            cmake --build build -j 4 --target mxg_render
+            python3 tests/meta/check_render.py build/mxg_render
+          else
+            echo "render tool not yet implemented (before S-008)"; exit 1
+          fi
+  golden:
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: regenerate golden fixtures
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.3.5 scipy==1.16.3 sympy==1.14.0 soundfile==0.13.1
+          .venv/bin/python tests/meta/check_golden.py
+  listening-evidence:
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    if: contains(github.event.head_commit.message, '[gate-evidence G-LISTEN]')
+    needs: [build-test, meta]
+    runs-on: ubuntu-24.04
+    concurrency: { group: listening-evidence, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: render demos and publish to evidence/G-LISTEN
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF -DMXG_BUILD_TESTS=OFF
+          cmake --build build -j 4 --target mxg_render
+          mkdir -p out
+          for f in demos/*.events; do ./build/mxg_render "$f" "out/$(basename "${f%.events}").wav"; done
+          test "$(ls out/*.wav | wc -l)" -ge 12
+          # token passed in an HTTP header, never written into a URL (Rule 16; pre-mortem R-021)
+          AUTH=$(printf 'x-access-token:%s' "${{ github.token }}" | base64 -w0)
+          URL="https://github.com/${{ github.repository }}"
+          mkdir ev && cd ev && git init -q
+          # append to the branch so earlier rounds stay in its history (no force push; pre-mortem R-021)
+          if git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch -q "$URL" evidence/G-LISTEN; then
+            git checkout -q -b evidence/G-LISTEN FETCH_HEAD && git rm -q -r --ignore-unmatch .
+          else
+            git checkout -q --orphan evidence/G-LISTEN
+          fi
+          cp ../out/*.wav .
+          # blind pairs from CC0 references (D-044), copied with their manifest; the key stays on impl-<run_id>
+          if [ -d ../listening/pairs ]; then mkdir -p pairs && cp -r ../listening/pairs/. pairs/; fi
+          # fail-closed publication check (D-043): required as soon as reference records exist
+          if [ -f ../references/LINKS.json ]; then (cd .. && python3 scripts/check_reference_publish.py ev); fi
+          find . -name '*.wav' -not -path './.git/*' | sort | xargs sha256sum > SHA256SUMS
+          printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s; each demo'"'"'s settings are in that events file. Blind pairs (if present) are built from CC0 references only (plan D-044); the answer key is not in this branch.\n\nFiles:\n' "$GITHUB_SHA" > README.md && find . -name '*.wav' -not -path './.git/*' | sort | sed 's/^/- /' >> README.md
+          git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "G-LISTEN evidence for $GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" push "$URL" evidence/G-LISTEN
+          echo "evidence commit: $(git rev-parse HEAD)"   # GATE-G-LISTEN.md links archive/<this SHA>.zip

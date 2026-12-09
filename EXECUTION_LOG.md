@@ -1,3 +1,4 @@
 | UTC time | step | attempt | outcome | commit | note |
 |---|---|---|---|---|---|
 | 2026-12-09T21:25Z | S-000 | 1 | pass | 0fb5974 | T-META-001/002/003 exit 0, T-RT-000 passes against stubs; gh api: default_branch main, public, push true; github.com and pypi.org reachable; apt packages and .venv installed; lesson store checked at e3ced53: no lesson added since c281f55 (only promotion edits and three skills), so nothing appended to research/PRIOR_KNOWLEDGE.md |
+| 2026-12-09T21:40Z | S-001 | 1 | pass (local part) | 910779a | scaffold written: LICENSE (Debian's copy of the Apache-2.0 text, since apache.org is not on the allowlist), NOTICE.md, .gitignore, .gitattributes, README.md, ci.yml extracted verbatim from plan/ENVIRONMENT.md section 4, temporary bench-spike.yml; T-META-004 exits 0 on ci.yml and 1 on a planted continue-on-error file (removed); first CI run still to be read |
