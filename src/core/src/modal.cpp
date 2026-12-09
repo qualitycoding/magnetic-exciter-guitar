@@ -209,6 +209,18 @@ void ModalString::setAmplitudes(int polarisation, std::span<const float> q) {
     }
 }
 
+void ModalString::addAmplitudes(int polarisation, std::span<const float> dq) {
+    const int pol = polarisation == 0 ? 0 : 1;
+    const std::size_t n = std::min(n_, dq.size());
+    for (std::size_t i = 0; i < n; ++i) {
+        const double d = static_cast<double>(dq[i]);
+        zi_[pol][i] = static_cast<float>(static_cast<double>(zi_[pol][i]) + static_cast<double>(wd_[i]) * d);
+        zr_[pol][i] = static_cast<float>(static_cast<double>(zr_[pol][i]) + static_cast<double>(gam_[i]) * d);
+    }
+    if (pol == 1)
+        for (std::size_t i = 0; i < n && !yActive_; ++i) yActive_ = zi_[1][i] != 0.f || zr_[1][i] != 0.f;
+}
+
 void ModalString::setExtraDamping(double extraGamma) {
     const float f = static_cast<float>(std::exp(-std::max(extraGamma, 0.0) * static_cast<double>(k_)));
     for (std::size_t i = 0; i < n_; ++i) {

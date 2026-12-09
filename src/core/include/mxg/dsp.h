@@ -76,6 +76,8 @@ public:
     std::span<const float> amplitudes(int polarisation) const;
     // Sets the displacement amplitudes of polarisation pol (velocity zero), e.g. a pluck.
     void setAmplitudes(int polarisation, std::span<const float> q);
+    // Adds displacement dq (zero added velocity) to polarisation pol, e.g. a pluck on a string that already vibrates.
+    void addAmplitudes(int polarisation, std::span<const float> dq);
     // Multiplies every mode's per-sample decay by exp(-extraGamma k) (release damping). extraGamma >= 0.
     void setExtraDamping(double extraGamma);
     void reset();
