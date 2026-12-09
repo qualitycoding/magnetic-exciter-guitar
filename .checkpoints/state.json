@@ -8,7 +8,8 @@
   "S-003",
   "S-004",
   "S-005",
-  "S-006"
+  "S-006",
+  "S-007"
  ],
  "profiles": [
   "software"
@@ -84,7 +85,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "implementation in progress (S-006 done locally)",
+ "status": "implementation in progress (S-007 done)",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -100,5 +101,9 @@
   "assumption_audit_4": "FAIL, 6 items fixed in text, not re-reviewed",
   "authorised_by": "owner 2026-12-09"
  },
- "implementation_branch": "impl-20261205T104110Z-magnetic-exciter-vst-plan"
+ "implementation_branch": "impl-20261205T104110Z-magnetic-exciter-vst-plan",
+ "perf": {
+  "fraction": 0.1574,
+  "runner_image": "ubuntu-24.04 x64 (CI run 48415079924)"
+ }
 }
