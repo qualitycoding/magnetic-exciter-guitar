@@ -345,7 +345,8 @@ class ExciterConfig:
     bp_q: float = 2.0                 # tracking band-pass Q (assisted modes)
     harm_method: str = "flip"         # raw mode only: harmonic=True reverses polarity
     harm_track: float = 1.414         # "track": high-pass and all-pass corner = harm_track * f_note
-    drive_gain: float = 2000.0        # V/V
+    drive_gain: float = 2000.0        # V/V (EBow)
+    mounted_gain: float = 10.0        # extra electronics gain for sustainer/poly/lorentz (D-014, spike 12)
     v_rail: float = 4.5               # V
     coil_l: float = 2.5e-3            # H
     coil_r: float = 24.0              # ohm
@@ -425,7 +426,9 @@ class StringState:
         self.fscale = 2.0 / (self.spec.mu * self.length)
         ex, pu = self.cfg.exciter, self.cfg.pickup
         if ex.topology == "ebow":
-            xc = ex.pos_frac * self.scale
+            # D-017 (pre-mortem R-004): on short strings a player slides the EBow towards the bridge; keep the sense
+            # coil inside 0.9 of the sounding length
+            xc = min(ex.pos_frac * self.scale, 0.9 * self.length - ex.coil_spacing / 2)
             xa, xs = xc - ex.coil_spacing / 2, xc + ex.coil_spacing / 2
         else:
             xa, xs = ex.drive_frac * self.scale, ex.sense_frac * self.scale
@@ -495,7 +498,8 @@ def simulate_single(cfg: EngineConfig, string_index: int, fret: float, seconds: 
         phi_s_prev = phi_s
         lp_y = (1 - lp_c) * (v_sense + noise[n]) + lp_c * lp_y
         v = ap(hp(lp_y))
-        x = env * pol * ex.drive_gain * v / ex.v_rail
+        g_el = ex.drive_gain * (1.0 if ex.topology == "ebow" else ex.mounted_gain)
+        x = env * pol * g_el * v / ex.v_rail
         va = ex.v_rail * sat(x)
         ia = coil(va)
         uz_a, _ = st.displacement(st.wa)

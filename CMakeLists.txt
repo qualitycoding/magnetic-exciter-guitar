@@ -38,7 +38,7 @@ endif()
 
 # --- tests ---
 if(MXG_BUILD_TESTS)
-  FetchContent_Declare(Catch2 GIT_REPOSITORY https://github.com/catchorg/Catch2.git GIT_TAG v3.16.1 GIT_SHALLOW TRUE)
+  FetchContent_Declare(Catch2 GIT_REPOSITORY https://github.com/catchorg/Catch2.git GIT_TAG 08092139210881f01a34e60c5f2fd6afa0ea4024)   # v3.16.1 (D-001)
   FetchContent_MakeAvailable(Catch2)
   enable_testing()
   file(GLOB MXG_CORE_TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/core/*.cpp)
@@ -56,7 +56,7 @@ endif()
 
 # --- JUCE plug-in (D-001, D-010) ---
 if(MXG_BUILD_PLUGIN)
-  FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 9.0.6 GIT_SHALLOW TRUE)
+  FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 654bdbc7a9db0dae90849b44abe91f339e9f0768)   # 9.0.6 (D-001)
   FetchContent_MakeAvailable(JUCE)
   juce_add_plugin(MagneticExciter
     COMPANY_NAME "qualitycoding"

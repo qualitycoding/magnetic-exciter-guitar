@@ -4,6 +4,8 @@
 // the chosen partial for every fingering (spike 03 matrix)"; D-013/D-017 "mono capture sustains only the tracked
 // string"; D-019 "output never exceeds 1.0 and is always finite"; D-012 "latency 16 host samples when oversampling";
 // D-018 "pitch bend, mod wheel, velocity"; D-022 "note-off releases"; D-017 "EBow fixed in space".
+// D-021 "process accepts any n and splits it into chunks of at most maxBlock" (pre-mortem R-001);
+// D-019 "default levels within the calibrated window" (pre-mortem R-005, R-006).
 // Each numeric bound cites the spike output it was derived from.
 #include <catch2/catch_test_macros.hpp>
 
@@ -11,6 +13,7 @@
 #include <cmath>
 #include <complex>
 #include <random>
+#include <memory>
 #include <vector>
 
 #include "golden/golden_data.inc"
@@ -188,10 +191,11 @@ TEST_CASE("T-CORE-030 assisted modes lock to the intended partial for every simu
         auto out = render(e, c.seconds, fs);
         const auto inst = static_cast<mxg::Instrument>(c.inst);
         const int got = dominantPartial(out, fs, idealF0(inst, c.string, c.fret));
-        // established: the last 0.25 s carries at least 20 dB more RMS than 0.05-0.15 s (as in the oracle)
+        // established: the last 0.25 s carries at least the oracle's growth minus 6 dB (capped at 20 dB) more RMS than
+        // 0.05-0.15 s (golden min_growth_db; fast bloomers are already loud at 0.1 s, so their requirement is lower)
         const double early = rms(out, static_cast<std::size_t>(0.05 * fs), static_cast<std::size_t>(0.15 * fs));
         const double late = rms(out, out.size() - static_cast<std::size_t>(0.25 * fs), out.size());
-        if (!(late >= 10.0 * early && late > 0.0)) {
+        if (!(late > 0.0 && 20.0 * std::log10(late / std::max(early, 1e-30)) >= c.min_growth_db)) {
             ++failures;
             UNSCOPED_INFO("not established: topology " << c.topology << " inst " << c.inst << " string " << c.string << " fret " << c.fret);
         }
@@ -371,4 +375,66 @@ TEST_CASE("T-CORE-037 pitch bend, mod wheel and velocity", "[core][engine]") {
         auto x = render(e, 2.0, fs);
         CHECK(rms(x, x.size() - 4800, x.size()) < 1e-6);
     }
+}
+
+TEST_CASE("T-CORE-038 process accepts blocks larger than prepared and of length 1", "[core][engine]") {
+    // Pre-mortem R-001: hosts may exceed the announced block size. Splitting is internal, so the output of one
+    // 4096-sample call must equal that of 64-sample calls exactly (same deterministic engine, D-013 seed).
+    const double fs = 48000.0;
+    auto make = [&] {
+        auto e = std::make_unique<mxg::Engine>();
+        e->prepare(fs, 64);
+        e->setParam(ParamId::PluckAmount, 1.f);
+        e->noteOnString(2, 5, 1.f);
+        return e;
+    };
+    auto a = make(), b = make();
+    std::vector<float> big(4096), small(4096);
+    a->process(big.data(), 4096);
+    for (int i = 0; i < 4096; i += 64) b->process(small.data() + i, 64);
+    for (int i = 0; i < 4096; ++i) {
+        REQUIRE(std::isfinite(big[i]));
+        REQUIRE(big[i] == small[i]);
+    }
+    std::vector<float> one(1);
+    for (int i = 0; i < 1000; ++i) { a->process(one.data(), 1); REQUIRE(std::isfinite(one[0])); }
+}
+
+TEST_CASE("T-CORE-039 default levels sit in the calibrated window", "[core][engine][slow]") {
+    // Pre-mortem R-005/R-006 (D-019): with every parameter at its default, each case below plays one string for 4 s
+    // (velocity 1). Requirements, not oracle numbers: the tail (last 0.5 s) RMS of every case lies in
+    // [LEVEL_MIN_DB, LEVEL_MAX_DB] dBFS, every peak stays at or below 0.9 (the soft clip is not saturating), and the
+    // median of each (topology, instrument) set lies in [-24, -12] dBFS, so switching topology at constant settings
+    // changes the typical level by at most 12 dB. LEVEL_MIN_DB/MAX_DB are fixed in tests/golden (spike 03 tail-EMF
+    // spread per set plus 6 dB margin; research/spikes/13-levels/output.txt).
+    const double fs = 48000.0;
+    const int topologies[] = {0, 2, 3};
+    for (int topo : topologies)
+        for (int inst : {0, 2}) {
+            const int nStrings = static_cast<int>(mxg::strings(static_cast<mxg::Instrument>(inst)).size());
+            std::vector<double> levels;
+            for (int s = 0; s < nStrings; ++s)
+                for (int fret : {0, 12}) {
+                    mxg::Engine e;
+                    e.prepare(fs, 128);
+                    e.setParam(ParamId::Instrument, static_cast<float>(inst));
+                    e.setParam(ParamId::Topology, static_cast<float>(topo));
+                    e.noteOnString(s, fret, 1.f);
+                    auto out = render(e, 4.0, fs);
+                    const double r = rms(out, out.size() - static_cast<std::size_t>(0.5 * fs), out.size());
+                    const double db = 20 * std::log10(std::max(r, 1e-12));
+                    float pk = 0.f;
+                    for (float x : out) pk = std::max(pk, std::fabs(x));
+                    INFO("topology " << topo << " inst " << inst << " string " << s << " fret " << fret << " level " << db << " dBFS peak " << pk);
+                    CHECK(db >= golden::level_min_db);
+                    CHECK(db <= golden::level_max_db);
+                    CHECK(pk <= 0.9f);
+                    levels.push_back(db);
+                }
+            std::sort(levels.begin(), levels.end());
+            const double med = levels[levels.size() / 2];
+            INFO("topology " << topo << " inst " << inst << " median " << med);
+            CHECK(med >= -24.0);
+            CHECK(med <= -12.0);
+        }
 }

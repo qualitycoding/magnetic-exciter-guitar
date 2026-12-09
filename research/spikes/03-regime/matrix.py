@@ -16,8 +16,8 @@ for fn in glob.glob("research/spikes/03-regime/matrix-*.jsonl"):
         d = json.loads(line); done.add((d["topo"], d["inst"], d["string"], d["fret"], d["mode"]))
 for topo in ("ebow", "poly", "lorentz"):
     full = topo == "ebow"   # default exciter: every fingering; other topologies: frets 0, 7, 12
-    for inst, frets in (("guitar6", (0, 3, 5, 7, 12, 15, 19) if full else (0, 7, 12)),
-                        ("bass5", (0, 3, 5, 7, 12, 15) if full else (0, 7, 12))):
+    for inst, frets in (("guitar6", (0, 3, 5, 7, 12, 15, 19, 20, 22, 24) if full else (0, 7, 12)),
+                        ("bass5", (0, 3, 5, 7, 12, 15, 20, 24) if full else (0, 7, 12))):
         for si in range(len(INSTRUMENTS[inst][1])):
             for fret in frets:
                 for mode in ("normal", "harmonic"):

@@ -6,8 +6,8 @@ root = pathlib.Path(__file__).resolve().parents[2]
 exe = sys.argv[1]
 demos = sorted((root / "demos").glob("*.events"))
 bad = []
-if len(demos) < 8:
-    bad.append(f"expected at least 8 demo event files, found {len(demos)}")
+if len(demos) < 12:
+    bad.append(f"expected at least 12 demo event files, found {len(demos)}")
 def read_wav(p):
     b = p.read_bytes()
     if b[:4] != b"RIFF" or b[8:12] != b"WAVE":

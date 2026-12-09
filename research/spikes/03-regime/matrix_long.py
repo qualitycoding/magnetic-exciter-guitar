@@ -11,7 +11,7 @@ prev = {}
 for f in sorted(glob.glob("research/spikes/03-regime/matrix-long*.jsonl")):
     for l in open(f):
         d = json.loads(l); prev[(d["topo"], d["inst"], d["string"], d["fret"], d["mode"], d["seconds"])] = d
-def ok(d, lim): return d["growth_db"] >= 20 and d["bloom_70_s"] is not None and d["bloom_70_s"] <= lim
+def ok(d, lim): return d["bloom_70_s"] is not None and d["bloom_70_s"] <= lim and (d["growth_db"] >= 20 or d["emf_rms_tail"] >= 0.01)
 todo = []
 for r in recs:
     k = (r["topo"], r["inst"], r["string"], r["fret"], r["mode"])
@@ -33,5 +33,5 @@ for i, d in enumerate(todo):
     fs_ = r["fs"]; e = r["emf"]
     tail = float(np.sqrt(np.mean(e[-int(0.25 * fs_):] ** 2))); early = float(np.sqrt(np.mean(e[int(0.05 * fs_):int(0.15 * fs_)] ** 2)))
     rec = dict(d, seconds=SECS, dominant=p, dom_share_db=lev, bloom_70_s=tb, growth_db=20 * math.log10((tail + 1e-30) / (early + 1e-30)),
-               amp_target_mm=1e3 * float(np.max(m[-len(m) // 4:, p - 1])), finite=bool(np.all(np.isfinite(e))))
+               amp_target_mm=1e3 * float(np.max(m[-len(m) // 4:, p - 1])), emf_rms_tail=tail, finite=bool(np.all(np.isfinite(e))))
     out.write(json.dumps(rec) + "\n"); out.flush()

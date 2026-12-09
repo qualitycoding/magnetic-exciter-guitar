@@ -177,7 +177,7 @@ emit("\n".join(cases))
 emit("};")
 
 # 13. regime outcomes (D-013), from the spike 03 matrix: expected dominant partial and render length per case.
-# A case must establish its oscillation (growth >= 20 dB, 70 % bloom) within 2.0 s of a 2.5 s run, or else
+# A case must establish its oscillation (70 % bloom, and growth >= 20 dB or tail EMF >= 10 mV) within 2.0 s of a 2.5 s run, or else
 # within 5.5 s of the 6 s pass, or within 9.5 s of the 10 s pass (slow bass bloom, D-014); otherwise it fails.
 recs = []
 for fn in ["tools/oracle/data/regime_matrix.jsonl"]:   # copied from research/spikes/03-regime (travels to main, D-040)
@@ -188,11 +188,13 @@ for fn in ["tools/oracle/data/regime_matrix_long.jsonl"]:
         d = json.loads(l)
         longs[(d["topo"], d["inst"], d["string"], d["fret"], d["mode"], d["seconds"])] = d
 def established(d, lim):
-    return d["growth_db"] >= 20.0 and d["bloom_70_s"] is not None and d["bloom_70_s"] <= lim
+    # bloomed in time, and either grew by 20 dB or (fast bloomers, already loud at 0.1 s) reached 10 mV of EMF
+    return (d["bloom_70_s"] is not None and d["bloom_70_s"] <= lim
+            and (d["growth_db"] >= 20.0 or d["emf_rms_tail"] >= 0.01))
 recs.sort(key=lambda d: (d["topo"], d["inst"], d["string"], d["fret"], d["mode"]))
 topo_ix = {"ebow": 0, "sustainer": 1, "poly": 2, "lorentz": 3}
 inst_ix = {"guitar6": 0, "bass4": 1, "bass5": 2}
-emit("struct RegimeCase { int topology, inst, string, fret; bool harmonic; int expected; double seconds; };")
+emit("struct RegimeCase { int topology, inst, string, fret; bool harmonic; int expected; double seconds; double min_growth_db; };")
 emit("inline constexpr RegimeCase regime_cases[] = {")
 for d in recs:
     secs = 2.5
@@ -208,9 +210,31 @@ for d in recs:
             raise SystemExit(f"case {k} not established within 10 s: {d}")
     if d["dominant"] != d["target"]:
         raise SystemExit(f"oracle case does not lock to its target: {d}")
-    emit(f"  {{{topo_ix[d['topo']]}, {inst_ix[d['inst']]}, {d['string']}, {d['fret']}, {'true' if d['mode'] == 'harmonic' else 'false'}, {d['target']}, {secs!r}}},")
+    mg = max(0.0, min(20.0, d["growth_db"] - 6.0))   # oracle growth minus 6 dB margin, capped at 20 dB
+    emit(f"  {{{topo_ix[d['topo']]}, {inst_ix[d['inst']]}, {d['string']}, {d['fret']}, {'true' if d['mode'] == 'harmonic' else 'false'}, {d['target']}, {secs!r}, {mg!r}}},")
 emit("};")
 emit(f"inline constexpr int regime_case_count = {len(recs)};")
+
+# 14. level window for T-CORE-039 (D-019, pre-mortem R-005/R-006): from the regime data, the tail EMF (dBV) of the
+# Normal-mode cases at frets 0 and 12 per (topology, instrument) set; the window is the widest spread around a set
+# median, placed around the calibrated -18 dBFS median, plus 6 dB margin each side; upper end capped at -3 dBFS.
+import statistics
+sets = {}
+for d in recs:
+    if d["mode"] != "normal" or d["fret"] not in (0, 12) or d["topo"] not in ("ebow", "poly", "lorentz"):
+        continue
+    k = (d["topo"], d["inst"], d["string"], d["fret"], d["mode"])
+    best = d
+    for secs in (6.0, 10.0):
+        if k + (secs,) in longs:
+            best = longs[k + (secs,)]
+    lv = 20 * math.log10(best["emf_rms_tail"] + 1e-30)
+    sets.setdefault((d["topo"], d["inst"]), []).append(lv)
+lo = min(min(v) - statistics.median(v) for v in sets.values())
+hi = max(max(v) - statistics.median(v) for v in sets.values())
+emit(f"// level window: per-set spread {lo:.1f}..{hi:.1f} dB around the median over {len(sets)} sets")
+emit(f"inline constexpr double level_min_db = {-18.0 + lo - 6.0!r};")
+emit(f"inline constexpr double level_max_db = {min(-18.0 + hi + 6.0, -3.0)!r};")
 emit("}  // namespace golden")
 
 open(sys.argv[1], "w").write("\n".join(out) + "\n")

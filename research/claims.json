@@ -265,7 +265,7 @@
  },
  {
   "id": "C-009",
-  "claim": "Mull scores are computed from the SQLite report; mull-runner 0.39.1 also has --mutation-score-threshold (default 100), which the plan sets to 0 so the report-based gate decides; mull-runner reruns the whole test binary per mutant.",
+  "claim": "Mull scores are computed from the SQLite report; mull-runner 0.39.1 also has --mutation-score-threshold (default 100), which S-MUTATE sets to 0 so the report-based gate decides; mull-runner reruns the whole test binary per mutant.",
   "kind": "software",
   "load_bearing": true,
   "sources": [
@@ -843,7 +843,7 @@
  },
  {
   "id": "C-027",
-  "claim": "With the EBow fixed at 0.30 of the open scale, a note-tracking, phase-compensated cascade of two band-passes (Q 2) locks Normal to partial 1 and Harmonic to the chosen partial (2, or 3 when |c2| < 0.3 |c3|) for every one of 276 simulated (topology, instrument, string, fret, mode) cases, each with growth >= 20 dB and 70 % bloom within 2.0 s.",
+  "claim": "With the EBow fixed in space (clamped to keep its sense coil within 0.9 of the sounding length) and 10x electronics gain for the mounted topologies, a note-tracking, phase-compensated cascade of two band-passes (Q 2) locks Normal to partial 1 and Harmonic to the chosen partial (2, or 3 when |c2| < 0.3 |c3|) in all 332 simulated (topology, instrument, string, fret, mode) cases (EBow frets up to 24); every case blooms to 70 % within 2.0 s of a 2.5 s run, or within 5.5 s of a 6 s run or 9.5 s of a 10 s run (slow bass cases), with growth >= 20 dB or a tail EMF >= 10 mV. Sustainer (mono capture) is covered only by spike 03b; Bass4 strings are identical to Bass5's E1..G2.",
   "kind": "numerical",
   "load_bearing": true,
   "sources": [

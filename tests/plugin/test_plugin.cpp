@@ -91,3 +91,90 @@ TEST_CASE("T-PLUG-004 the editor creates one control per parameter", "[plugin][e
     REQUIRE(mine != nullptr);
     CHECK(mine->controlCount() == static_cast<int>(mxg::parameterTable().size()));
 }
+
+TEST_CASE("T-PLUG-005 oversized and tiny host buffers", "[plugin][audio]") {
+    JuceScope js;
+    MagneticExciterProcessor p;
+    p.setPlayConfigDetails(0, 2, 48000.0, 64);
+    p.prepareToPlay(48000.0, 64);
+    juce::MidiBuffer midi;
+    midi.addEvent(juce::MidiMessage::noteOn(1, 55, 1.0f), 0);
+    for (int n : {4096, 1, 777, 64, 8192}) {
+        juce::AudioBuffer<float> buf(2, n);
+        buf.clear();
+        p.processBlock(buf, midi);
+        midi.clear();
+        for (int c = 0; c < 2; ++c)
+            for (int i = 0; i < n; ++i) REQUIRE(std::isfinite(buf.getSample(c, i)));
+    }
+}
+
+TEST_CASE("T-PLUG-006 MIDI handling", "[plugin][midi]") {
+    JuceScope js;
+    {   // sample-accurate note start: silence before the event (plus the reported latency)
+        MagneticExciterProcessor p;
+        p.setPlayConfigDetails(0, 2, 48000.0, 512);
+        p.prepareToPlay(48000.0, 512);
+        p.parameters().getParameter("pluck")->setValueNotifyingHost(1.0f);
+        juce::AudioBuffer<float> buf(2, 512);
+        buf.clear();
+        juce::MidiBuffer midi;
+        midi.addEvent(juce::MidiMessage::noteOn(1, 55, 1.0f), 300);
+        p.processBlock(buf, midi);
+        const int lat = p.getLatencySamples();
+        for (int i = 0; i < 300 + lat && i < 512; ++i) CHECK(buf.getSample(0, i) == 0.f);
+        bool any = false;
+        for (int i = 300 + lat; i < 512; ++i) any = any || buf.getSample(0, i) != 0.f;
+        CHECK(any);
+    }
+    {   // CC1 sets the exciter position and persists across blocks while Position is unchanged; CC123 stops notes
+        MagneticExciterProcessor p;
+        p.setPlayConfigDetails(0, 2, 48000.0, 256);
+        p.prepareToPlay(48000.0, 256);
+        juce::AudioBuffer<float> buf(2, 256);
+        juce::MidiBuffer midi;
+        midi.addEvent(juce::MidiMessage::noteOn(1, 45, 1.0f), 0);
+        midi.addEvent(juce::MidiMessage::controllerEvent(1, 1, 127), 10);
+        p.processBlock(buf, midi);
+        midi.clear();
+        for (int b = 0; b < 20; ++b) p.processBlock(buf, midi);
+        CHECK(std::fabs(p.latestView().exciterFraction - 0.45f) < 1e-4f);
+        midi.addEvent(juce::MidiMessage::controllerEvent(1, 123, 0), 0);
+        p.processBlock(buf, midi);
+        midi.clear();
+        p.processBlock(buf, midi);
+        bool sounding = false;
+        for (const auto& v : p.latestView().strings) sounding = sounding || v.sounding;
+        CHECK_FALSE(sounding);
+    }
+    {   // pitch wheel: full up with the default 2-semitone range raises the sustained pitch by 200 +/- 10 cents
+        MagneticExciterProcessor p;
+        p.setPlayConfigDetails(0, 2, 48000.0, 512);
+        p.prepareToPlay(48000.0, 512);
+        auto run = [&](int wheel) {
+            juce::AudioBuffer<float> buf(2, 512);
+            juce::MidiBuffer midi;
+            std::vector<float> out;
+            midi.addEvent(juce::MidiMessage::pitchWheel(1, wheel), 0);
+            midi.addEvent(juce::MidiMessage::noteOn(1, 55, 1.0f), 0);
+            for (int b = 0; b < 230; ++b) {
+                buf.clear();
+                p.processBlock(buf, midi);
+                midi.clear();
+                for (int i = 0; i < 512; ++i) out.push_back(buf.getSample(0, i));
+            }
+            midi.addEvent(juce::MidiMessage::noteOff(1, 55), 0);
+            p.processBlock(buf, midi);
+            return out;
+        };
+        auto zeroCrossFreq = [](const std::vector<float>& x) {
+            const std::size_t a = x.size() - 24000;
+            int n = 0; double first = -1, last = 0;
+            for (std::size_t i = a + 1; i < x.size(); ++i)
+                if (x[i - 1] < 0 && x[i] >= 0) { const double t = (i - 1) + (-x[i - 1]) / (x[i] - x[i - 1]); if (first < 0) first = t; last = t; ++n; }
+            return (n - 1) / ((last - first) / 48000.0);
+        };
+        const double f0 = zeroCrossFreq(run(8192)), f1 = zeroCrossFreq(run(16383));
+        CHECK(std::fabs(1200 * std::log2(f1 / f0) - 200.0) < 10.0);
+    }
+}

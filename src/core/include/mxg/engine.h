@@ -109,7 +109,8 @@ public:
     void pitchBend(float normalised);                 // -1..1, scaled by BendRange
     void modWheel(float normalised);                  // 0..1, overrides Position
     void allNotesOff();
-    // Renders n host samples (mono) into out. n <= maxBlock. With no sounding string the output is exactly 0
+    // Renders n host samples (mono) into out, for any n >= 0: blocks longer than maxBlock are split internally into
+    // chunks of at most maxBlock (D-021, pre-mortem R-001). With no sounding string the output is exactly 0
     // (the sense-coil noise floor is injected only into active exciter loops, D-013).
     void process(float* out, int n);
     EngineView view() const;

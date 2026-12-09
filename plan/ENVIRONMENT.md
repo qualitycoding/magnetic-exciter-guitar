@@ -68,6 +68,7 @@ defaults:
     shell: bash
 jobs:
   build-test:
+    timeout-minutes: 90
     name: build-test-${{ matrix.id }}
     strategy:
       fail-fast: false
@@ -155,6 +156,7 @@ jobs:
             pluginval.log
           if-no-files-found: error
   sanitizers:
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -169,8 +171,10 @@ jobs:
           set -euo pipefail
           export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
           ./build/mxg_core_tests "~[slow]"
+          ./build/mxg_core_tests "[robustness]"
           ./build/mxg_rt_tests
   oldest-toolchain:
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -184,6 +188,7 @@ jobs:
           ./cmake-3.22.6-linux-x86_64/bin/cmake --build build -j 4
           ./build/mxg_core_tests "~[slow]"
   alpine:
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     container: alpine:3.22
     steps:
@@ -198,6 +203,7 @@ jobs:
           cmake --build build -j 4
           ./build/mxg_core_tests "~[slow]"
   perf-linux-x64:
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -208,9 +214,11 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF
           cmake --build build -j 4 --target mxg_perf
           nproc; grep -m1 "model name" /proc/cpuinfo
-          ./build/mxg_perf 0.25 | tee perf.txt
-          grep -q "realtime_fraction=" perf.txt
+          # three runs; the gate uses the median (pre-mortem R-025)
+          for i in 1 2 3; do ./build/mxg_perf 100 | tee -a perf.txt; done
+          python3 -c "import re,sys; v=sorted(float(x) for x in re.findall(r'realtime_fraction=([0-9.]+)', open('perf.txt').read())); print('median', v[1]); sys.exit(0 if len(v)==3 and v[1] <= 0.25 else 1)"
   meta:
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -229,6 +237,7 @@ jobs:
             echo "render tool not yet implemented (before S-008)"; exit 1
           fi
   golden:
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -239,6 +248,7 @@ jobs:
           .venv/bin/pip install numpy==2.3.5 scipy==1.16.3 sympy==1.14.0 soundfile==0.13.1
           .venv/bin/python tests/meta/check_golden.py
   listening-evidence:
+    timeout-minutes: 90
     permissions:
       contents: write
     if: contains(github.event.head_commit.message, '[gate-evidence G-LISTEN]')
@@ -254,12 +264,14 @@ jobs:
           cmake --build build -j 4 --target mxg_render
           mkdir -p ev
           for f in demos/*.events; do ./build/mxg_render "$f" "ev/$(basename "${f%.events}").wav"; done
-          test "$(ls ev/*.wav | wc -l)" -ge 10
+          test "$(ls ev/*.wav | wc -l)" -ge 12
           (cd ev && sha256sum *.wav > SHA256SUMS)
           printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s. No reference recordings (plan D-030).\n' "$GITHUB_SHA" > ev/README.md
           cd ev && git init -q && git checkout -q -b evidence/G-LISTEN && git add . && \
-            git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "G-LISTEN evidence for $GITHUB_SHA" && \
-            git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" evidence/G-LISTEN
+            git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "G-LISTEN evidence for $GITHUB_SHA"
+          # token passed in an HTTP header, never written into a URL (Rule 16; pre-mortem R-021)
+          AUTH=$(printf 'x-access-token:%s' "${{ github.token }}" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" push -f "https://github.com/${{ github.repository }}" evidence/G-LISTEN
 ```
 Note: the `meta` job fails until S-008 delivers the render tool; S-001's expectation lists it among the jobs allowed to be red before S-008 (stubs and missing tool), and S-011 requires it green.
 

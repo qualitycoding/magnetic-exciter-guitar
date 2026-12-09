@@ -8,8 +8,8 @@
 | SC-2 Physically based string: tables, inharmonic modes, damping, float accuracy, tension modulation (A-003, A-004, A-005) | T-CORE-001..004, T-CORE-020..022 | S-002, S-003 | — |
 | SC-3 Exciter: four topologies, Normal/Harmonic lock for every fingering, mono capture, bloom, pitch (A-002) | T-CORE-005..008, T-CORE-030..033 | S-004, S-006 | G-LISTEN |
 | SC-4 Pickup and passive network presets, adjustable coil values and aperture (A-006) | T-CORE-005, T-CORE-009, T-CORE-050 | S-004, S-005, S-006 | — |
-| SC-5 Output never above 1.0 and always finite; silence without notes; release; latency (D-019, D-012) | T-CORE-010, T-CORE-011, T-CORE-034..036, T-META-005 | S-005, S-006, S-008 | — |
-| SC-6 MIDI control: allocation, velocity, bend, mod wheel, CC80 (A-010) | T-CORE-037, T-CORE-055 | S-002, S-006, S-009 | — |
+| SC-5 Output never above 1.0 and always finite; silence without notes; release; latency (D-019, D-012) | T-CORE-010, T-CORE-011, T-CORE-034..036, T-CORE-038, T-CORE-039, T-PLUG-005, T-META-005 | S-005, S-006, S-008 | — |
+| SC-6 MIDI control: allocation, velocity, bend, mod wheel, CC80 (A-010) | T-CORE-037, T-CORE-055, T-PLUG-006 | S-002, S-006, S-009 | — |
 | SC-7 CPU ≤ 25 % of one core, 6 strings, 48 kHz host, 128-sample blocks, ubuntu-24.04 x64 (A-009) | T-PERF-001 (job `perf-linux-x64`) | S-007 | G-PERF if missed |
 | SC-8 Real-time safety (D-021) | T-RT-000, T-RT-001; sanitizer job | S-006 | — |
 | SC-9 Hostile state and parameter input handled (A-018) | T-CORE-051, T-CORE-053, T-CORE-054, T-PLUG-002 | S-002, S-009 | — |
@@ -46,6 +46,8 @@ Every test listed is frozen. "Needs" names the step that implements every produc
 | T-CORE-035 | D-013, D-015 | mxg_core_tests | S-006 |
 | T-CORE-036 | D-012 | mxg_core_tests | S-006 |
 | T-CORE-037 | D-018 | mxg_core_tests | S-006 |
+| T-CORE-038 | D-021 | mxg_core_tests | S-006 |
+| T-CORE-039 | D-019, D-014 | mxg_core_tests [slow] | S-006 |
 | T-CORE-050 | D-020 | mxg_core_tests | S-002 |
 | T-CORE-051 | D-020 | mxg_core_tests | S-002 |
 | T-CORE-052 | D-018 | mxg_core_tests | S-002 |
@@ -59,6 +61,8 @@ Every test listed is frozen. "Needs" names the step that implements every produc
 | T-PLUG-002 | D-020, A-018 | mxg_plugin_tests | S-009 |
 | T-PLUG-003 | D-010, D-012 | mxg_plugin_tests | S-009 |
 | T-PLUG-004 | A-011 | mxg_plugin_tests | S-010 |
+| T-PLUG-005 | D-021 | mxg_plugin_tests | S-009 |
+| T-PLUG-006 | D-018 | mxg_plugin_tests | S-009 |
 | T-PLUG-010 | D-005 | pluginval (CI-only check ID: the `pluginval` step of the `build-test-*` jobs; no test source) | S-011 |
 | T-META-001 | 2E.2 | tests/meta/check_freeze.py | S-000 |
 | T-META-002 | D-023 | tests/meta/check_golden.py | S-000 (passes from the freeze; re-checked in S-011) |

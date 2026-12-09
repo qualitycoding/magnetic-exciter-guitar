@@ -13,6 +13,8 @@ At a gate the implementer halts, writes `GATE-<id>.md` from the template in `HAN
   3. Does the sustainer chord (demo 07) behave like a mono-capture sustainer (one note takes over), and the polyphonic chord (demo 08) like a per-string sustainer?
   4. Bass (demo 09): is the slower bloom on low strings right? (The plan scales magnetic force by the square root of string mass, a calibration between the research document's "unnormalised force" and strings that never sustain; D-014.)
   5. Raw modes (demo 10): keep them as an option for the research document's fixed loop?
+  6. Level balance and dead notes (demos 11, 12, 09): does any note, string or topology sound much quieter or louder than the rest, distorted, or silent? Which?
+  7. Velocity (demo 04): is the loudness range enough? (Velocity scales the drive, which mainly changes how fast a note swells, not its final level; pre-mortem R-028.)
 - **Allowed responses:** `proceed`; `iterate: <notes>`; `proceed-with-rescope: <text>`; `add-references: <paths>`; `stop`; after round 3 also `override-round-limit: <reason>`.
 - **Branches:** `proceed` → S-INTEGRATE. `iterate` → skill iterate procedure, new round. `proceed-with-rescope` → record the rescope as a `D-###` in DECISIONS (implementer appendix), then S-INTEGRATE. `add-references` → blind-pair round per D-030 upgrade path. `stop` → `BLOCKED.md`; S-INTEGRATE is skipped (no pull request; the work stays on `impl-<run_id>`); S-RETRO and S-KNOW still run.
 - **Blocks:** S-INTEGRATE. **Continues meanwhile:** S-MUTATE.
@@ -21,7 +23,7 @@ At a gate the implementer halts, writes `GATE-<id>.md` from the template in `HAN
 - **Trigger:** T-PERF-001 still fails after the DECISIONS decision rule's optimisation steps.
 - **Evidence bundle:** `perf.txt` from the last three `perf-linux-x64` runs, the profile (`perf record` top 20 symbols), the f_cut experiment results with T-CORE-030/031 outcomes.
 - **Questions:** 1. Accept a relaxed target (state the fraction)? 2. Or reduce the modelled bandwidth (state f_cut)? 3. Or stop?
-- **Allowed responses:** `relax-to: <fraction>`; `fcut-to: <Hz>`; `stop`.
+- **Allowed responses:** `relax-to: <fraction>`; `fcut-to: <Hz>`; `stop` (then `BLOCKED.md`; S-RETRO and S-KNOW still run, pre-mortem R-027).
 - **Branches:** `relax-to` → amend T-PERF-001's threshold through the amendment machinery (2E.4) and continue; `fcut-to` → decision recorded, T-CORE-030/031 must still pass; `stop` → `BLOCKED.md`.
 - **Blocks:** S-011. **Continues meanwhile:** S-008, S-009, S-010.
 
