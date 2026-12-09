@@ -82,11 +82,14 @@ public:
 
 // Private members below are a planning sketch; the implementer may change them (only the public API is the contract).
 private:
-    std::vector<float> pr_, pi_, zr_[2], zi_[2], invWd_, kc_, lam_;
+    // Structure of arrays, one entry per mode: P = exp((-gamma + i wd) k) as pRe_/pIm_ (base) and pRe_e_/pIm_e_
+    // (with the release damping applied), wd and gamma for continuity on reconfiguration, state z = zr + i zi per
+    // polarisation (q = zi / wd).
+    std::vector<float> pRe_, pIm_, pReE_, pImE_, invWd_, wd_, gam_, lam_, zr_[2], zi_[2];
     mutable std::vector<float> q_[2];
     std::size_t n_ = 0;
     float k_ = 0.f, fScale_ = 0.f, kcScale_ = 0.f;
-    double extraDecay_ = 1.0;
+    bool yActive_ = false;  // the y polarisation holds energy or has been forced (D-042: otherwise its update is skipped)
 };
 
 // Triangular pluck of peak amplitude amp (m) at xPluck from the bridge: q_p = 2 amp sin(p pi a)/((p pi)^2 a (1-a)).
@@ -184,8 +187,9 @@ public:
     void reset();
     static const std::array<double, kTaps>& taps();
 private:
-    std::array<float, 2 * kTaps> buf_{};
-    int pos_ = 0;
+    static constexpr int kRing = 128;  // power of two >= kTaps
+    std::array<float, kRing> buf_{};
+    int pos_ = 0;                      // index of the next sample to write
 };
 
 }  // namespace mxg
