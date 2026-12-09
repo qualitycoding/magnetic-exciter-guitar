@@ -1,6 +1,6 @@
 # Plan: magnetic-exciter guitar/bass VST3 + Standalone
 
-**Status (Phase 5, 2026-12-09): PLANNED — NOT EXECUTED.** No step has been run. Gates on the planning side: research 3 rounds plus an adversarial round (standard rigour); frozen tests red-verified against stubs; cold read **5 of 5 passes, last pass FAIL (10 items, all fixed in text, not re-reviewed)**; pre-mortem **converged at round 3 of 5** (no Critical or High); assumption audit **3 of 3 passes, last pass FAIL (AA3-01 fixed in text, not re-reviewed)**. Owner decisions requested: see the Phase 5 report (D-030/D-043 listening gate, D-042 second polarisation, D-014 Lorentz field direction, D-014 calibrations).
+**Status (Phase 5, 2026-12-09): PLANNED — NOT EXECUTED.** No step has been run. Gates on the planning side: research 3 rounds plus an adversarial round (standard rigour); frozen tests red-verified against stubs; cold read **5 of 5 passes, last pass FAIL (10 items, all fixed in text, not re-reviewed)**; pre-mortem **converged at round 3 of 5** (no Critical or High); assumption audit **3 of 3 passes, last pass FAIL (AA3-01 fixed in text, not re-reviewed)**. Owner update 2026-12-09: CC0 references confirmed, blind pairs restored (D-044; not cold-read). Owner decisions requested: see the Phase 5 report ( D-042 second polarisation, D-014 Lorentz field direction, D-014 calibrations).
 
 Read `HANDOFF.md` first. Every step follows the template of protocol 3.1. "Done when" lists frozen tests (FROZEN = in `tests/FROZEN_MANIFEST.sha256`) and post-conditions. Paths are relative to the repository root. `$RUN` is the run ID `20261205T104110Z-magnetic-exciter-vst-plan`. Every step ends by appending to `EXECUTION_LOG.md`, committing once (message `S-###: <title>`), rewriting `.checkpoints/state.json` in that commit, pushing, and verifying with `git ls-remote origin impl-$RUN` that the remote head equals local `HEAD` (Rule 6).
 
@@ -286,23 +286,24 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Lessons applied: L-20261029T010000Z-mull-reruns-whole-suite-per-mutant, L-20261029T020000Z-start-mutation-review-at-lowest-file
 - Exclusive resources: none
 
-### S-LISTEN Demo listening gate
+### S-LISTEN Listening gate (demos and blind pairs)
 - Tier: T3
 - Profile: software (audio flag)
 - Depends on: S-008, S-011
-- Inputs: D-030, D-031, D-043, skill audio-blind-listening-validation
+- Inputs: D-030, D-031, D-043, D-044, skill audio-blind-listening-validation
 - Actions:
-  1. Push a commit whose message contains `[gate-evidence G-LISTEN]`; the CI job `listening-evidence` renders the twelve demos and adds them with `SHA256SUMS` and `README.md` (source commit and file list; each demo's settings are its `demos/*.events` file at that commit) as a new commit on the branch `evidence/G-LISTEN` (no reference audio has been obtained, D-030, D-043); earlier rounds stay in its history; record the evidence commit SHA.
+  0. References (D-044): write `references/LINKS.json` with REF-01..03; re-read each sound page's licence badge (stop if not CC0); obtain the files (or ask the owner to download them at the gate if Freesound's login blocks the sandbox), record their sha256, commit them under `references/audio/` with a crediting README; add `scripts/check_reference_publish.py`, its test and the pre-push hook as D-043 (3)–(4) describe; build the 12 blind pairs per D-044 with `scripts/make_blind_pairs.py` (answer key kept out of the evidence branch until the owner answers, then committed) and add them to the evidence bundle.
+  1. Push a commit whose message contains `[gate-evidence G-LISTEN]`; the CI job `listening-evidence` renders the twelve demos and adds them with `SHA256SUMS` and `README.md` (source commit and file list; each demo's settings are its `demos/*.events` file at that commit) as a new commit on the branch `evidence/G-LISTEN` (with the D-044 blind pairs; references are CC0, D-044); earlier rounds stay in its history; record the evidence commit SHA.
   2. Write `GATE-G-LISTEN.md` (template 3.3) with the zip URL `https://github.com/qualitycoding/magnetic-exciter-guitar/archive/<evidence SHA>.zip` (immutable; pre-mortem R-021), per-file raw URLs and the questions of `plan/GATES.md` G-LISTEN; commit, push, report in chat; wait.
   3. On `iterate: <notes>`: follow the skill's iterate procedure (measure what was named at 1 ms resolution, one general-mechanism change per difference, re-run all frozen tests, re-render, round + 1; at most 3 rounds).
   4. On `add-references: <paths or links>`: follow D-043 (link records in `references/LINKS.json`, files only in git-ignored `.refs/`, `scripts/check_reference_publish.py` run by `listening-evidence` before its push and shown failing once on a planted private reference), then the owner builds the 12 blind pairs on their own computer with `scripts/make_blind_pairs.py` (cut at detected onsets, new seed, pass ≤ 8 of 12 correct; only the answer key's sha256 is committed), unless every reference is redistributable.
 - Outputs: `GATE-G-LISTEN[-rN].md`, branch `evidence/G-LISTEN`
 - Evidence produced: listener responses
-- Done when: `GATE-G-LISTEN*.md` has `Status: ANSWERED` with response `proceed` or `proceed-with-rescope: <text>`; after any `add-references`, also: every `references/LINKS.json` record has all D-043 fields, `check_reference_publish_test.py` passed (exact and trimmed copies rejected), the pre-push hook is installed, and no reference-derived file is in the repository (`git log --all --stat` shows none).
+- Done when: `GATE-G-LISTEN*.md` has `Status: ANSWERED` with response `proceed` or `proceed-with-rescope: <text>`, and the round's blind-pair score is recorded (pass ≤ 8 of 12 correct; a fail is an `iterate` unless the owner attributes the identifications to the references' amplifier chain); after any `add-references`, also: every `references/LINKS.json` record has all D-043 fields, `check_reference_publish_test.py` passed (exact and trimmed copies rejected), the pre-push hook is installed, and no reference-derived file is in the repository (`git log --all --stat` shows none).
 - Checkpoint: `listen_rounds: N`
 - On failure: `stop` → write `BLOCKED.md`, skip S-INTEGRATE (no pull request; the work stays on `impl-$RUN`) and go to S-RETRO.
 - Gate: G-LISTEN
-- Relevant decisions/claims: D-030, D-031, D-043, C-034, C-035, C-038
+- Relevant decisions/claims: D-030, D-031, D-043, D-044, C-034, C-035, C-038
 - Lessons applied: L-20261203T101300Z-coarse-onset-metrics-hid-the-heard-cue, L-20261106T180300Z-twelve-pairs-too-noisy-to-steer-iteration
 - Exclusive resources: none
 

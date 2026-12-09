@@ -70,3 +70,11 @@ Working list from which R7 compiled the source register `knowledge/K-20261205T11
 - Soniccouture eBow Guitar (kvraudio.com news 7261; ableton.com/packs/ebow-guitar) — private-reference candidate, not obtained (commercial; D-043)
 - https://www.pianobook.co.uk/?p=30411 — not relevant (TC Electronic Aeon, not an EBow; D-043)
 - Splice EBow ambient loops — not relevant (processed; D-043)
+- Gemini deep-research report "Free EBow Reference Audio Clips" (owner-supplied, 2026-12-09) — used as a lead list; every item re-checked
+- https://freesound.org/people/symfonysid/packs/2744/ — used (REF-01, CC0 owner-confirmed; D-044)
+- https://freesound.org/people/spurioustransients/packs/30744/ — used (REF-02, CC0 owner-confirmed; D-044)
+- https://freesound.org/people/PappaBert/sounds/578864/ — used (REF-03, CC0 on page; D-044)
+- https://github.com/Intelligent-Instruments-Lab/IILGuitarTimbre — not used (CC-BY-NC-SA; unlabelled continuous recordings; private-reference route only)
+- ERH pack 2113, groovelator 413522, alomsound 617631, StudioOneThirtyOne 571417 — not used (no licence shown, or processed)
+- Pianobook EBow libraries — not used (no-redistribution terms; most processed)
+- Internet Archive albums and bootlegs; BandLab Jagged Tones pack — not used (full mixes or no licence shown)

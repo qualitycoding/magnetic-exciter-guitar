@@ -1146,7 +1146,7 @@
  },
  {
   "id": "C-038",
-  "claim": "Redistributable EBow recordings with a named author, a read licence and a dry single note of known pitch are scarce: the searches found one CC0 Freesound clip with delay and reverb, a 2007 pack tagged 'processed' with no licence shown, and Pixabay re-hosts naming no creator.",
+  "claim": "Redistributable recordings of a handheld magnetic exciter exist on Freesound under CC0: symfonysid's EBowGuitar pack (single notes) and spurioustransients's EBow drones (CC0 confirmed by the owner on the sound pages, 2026-12-09), and PappaBert's unamplified Ebow.wav (CC0 shown on its page). The first searches had found only a CC0 clip with delay and reverb, a 2007 pack tagged 'processed' with no licence shown, and Pixabay re-hosts naming no creator. No reference exists for built-in, polyphonic or Lorentz sustainers.",
   "kind": "policy",
   "load_bearing": true,
   "sources": [
@@ -1176,6 +1176,33 @@
     "locator": "search page",
     "accessed": "2026-12-05",
     "tier": 4
+   },
+   {
+    "url": "https://freesound.org/people/symfonysid/packs/2744/",
+    "doi": "",
+    "title": "Freesound pack: EBowGuitar (symfonysid)",
+    "version": "",
+    "locator": "pack page; licence per sound confirmed by owner",
+    "accessed": "2026-12-09",
+    "tier": 2
+   },
+   {
+    "url": "https://freesound.org/people/spurioustransients/packs/30744/",
+    "doi": "",
+    "title": "Freesound pack: Drones in the Key of Gm (spurioustransients)",
+    "version": "",
+    "locator": "pack page; licence per sound confirmed by owner",
+    "accessed": "2026-12-09",
+    "tier": 2
+   },
+   {
+    "url": "https://freesound.org/people/PappaBert/sounds/578864/",
+    "doi": "",
+    "title": "Freesound: Ebow.wav (PappaBert)",
+    "version": "",
+    "locator": "sound page, CC0",
+    "accessed": "2026-12-09",
+    "tier": 2
    }
   ],
   "confidence": "corroborated",
@@ -1183,6 +1210,7 @@
   "contradicted_by": [],
   "informs": [
    "D-030",
+   "D-044",
    "S-LISTEN"
   ]
  },
