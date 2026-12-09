@@ -3,7 +3,12 @@
  "phase": "implementation",
  "completed": [
   "S-000",
-  "S-001-scaffold"
+  "S-001-scaffold",
+  "S-002",
+  "S-003",
+  "S-004",
+  "S-005",
+  "S-006"
  ],
  "profiles": [
   "software"
@@ -79,7 +84,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "implementation in progress (S-000 done)",
+ "status": "implementation in progress (S-006 done locally)",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,

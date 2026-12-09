@@ -58,10 +58,14 @@ constexpr PickupShape kPickups[3] = {{12.98e-3, 2.77e-3, 6.0e3, 2.2, 110e-12, fa
                                      {9.86e-3, 1.34e-3, 8.0e3, 4.2, 150e-12, true},
                                      {13.11e-3, 1.88e-3, 14.0e3, 6.0, 130e-12, false}};
 
-// Make-up gain per [topology][instrument group (0 guitar, 1 bass)][mode family (0 normal, 1 harmonic)] (D-019),
-// calibrated in S-006 by tools/calibrate_levels.py (the command is quoted where the table is pasted).
-constexpr double kMakeup[4][2][2] = {{{1.0, 1.0}, {1.0, 1.0}}, {{1.0, 1.0}, {1.0, 1.0}},
-                                     {{1.0, 1.0}, {1.0, 1.0}}, {{1.0, 1.0}, {1.0, 1.0}}};
+// Make-up gain per [topology][instrument group (0 guitar, 1 bass)][mode family (0 normal, 1 harmonic)] (D-019).
+// Produced by `python3 tools/calibrate_levels.py build/mxg_calibrate` run with this table at all 1.0 (S-006).
+constexpr double kMakeup[4][2][2] = {
+    {{0.613698, 1.59184}, {2.87624, 4.46062}},
+    {{0.601825, 0.961468}, {2.77776, 4.67054}},
+    {{0.601825, 0.961468}, {2.77776, 4.67054}},
+    {{0.459, 0.515039}, {0.651835, 0.744753}},
+};
 
 struct ScopedFtz {
 #if defined(__SSE__) || defined(_M_X64) || defined(_M_IX86)
@@ -135,9 +139,10 @@ struct Voice {
     Loop loop;
     double phiSPrev = 0.0, phiPPrev = 0.0;
     bool phiSInit = false, phiPInit = false;
-    double level2 = 0.0;            // exponential mean square of the pickup EMF
+    double level2 = 0.0;            // exponential mean square of the pickup-point displacement / gap (view() level)
     int loopTopology = 0;           // topology the voice was started with
     double ws3[3] = {0, 0, 0}, wa3[3] = {0, 0, 0};
+    double disp = 0.0;
 };
 
 void weights3(double x, double width, double length, double out[3]) {
@@ -208,6 +213,7 @@ struct Engine::Impl {
     double senseSignal(Voice& v);
     double stepVoice(Voice& v, double ia, bool driven, double ie);
     void reduceTracked();
+    void snapSmoothers();
     double makeupFor(int topo, int mode) const;
 };
 
@@ -428,7 +434,17 @@ void Engine::Impl::reduceTracked() {
     tracked = best;
 }
 
+// With nothing sounding no smoothing artefact can be heard, so the smoothers start at their targets (D-021, R-034).
+void Engine::Impl::snapSmoothers() {
+    for (const auto& v : voices)
+        if (v.active) return;
+    outGainSm = std::pow(10.0, static_cast<double>(param(ParamId::OutputGain)) / 20.0);
+    volSm = static_cast<double>(param(ParamId::Volume)) * static_cast<double>(param(ParamId::Volume));
+    posSm = static_cast<double>(param(ParamId::PickupPosition));
+}
+
 void Engine::Impl::startNote(int s, int fret, int midi, float vel) {
+    snapSmoothers();
     Voice& v = voices[static_cast<std::size_t>(s)];
     const bool legato = v.held;
     const int topo = topology();
@@ -538,6 +554,7 @@ double Engine::Impl::stepVoice(Voice& v, double ia, bool driven, double ie) {
     }
     v.ms.step(static_cast<float>(f), 0.f, {v.wa.data(), n});
     const auto [uzp, uyp] = v.ms.read({v.wp.data(), n});
+    v.disp = static_cast<double>(uzp);
     const double phi = novakPsi(kPickupGap - static_cast<double>(uzp), ps.leq, ps.req) / (-dpsi0) *
                        std::exp(-static_cast<double>(uyp) * static_cast<double>(uyp) / (2.0 * kSigmaY * kSigmaY));
     const double emf = v.phiPInit ? -(phi - v.phiPPrev) * fsInt : 0.0;
@@ -599,7 +616,8 @@ double Engine::Impl::internalSample() {
         }
         const double e = stepVoice(v, ia, driven, ie);
         sum += v.makeup * e;
-        v.level2 += levelCoeff * (e * e - v.level2);
+        const double dn = v.disp / kPickupGap;  // pickup-point displacement in gaps: the level shown by view()
+        v.level2 += levelCoeff * (dn * dn - v.level2);
         if (!v.held && v.level2 < kVoiceOffLevel2 && v.loop.env <= 0.0 && !(sharedDrives && v.loopTopology == 1)) {
             v.active = false;
             v.ms.reset();

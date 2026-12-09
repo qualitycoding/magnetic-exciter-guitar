@@ -36,6 +36,12 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tools/render/main.cpp)
   target_link_libraries(mxg_render PRIVATE mxg_core)
 endif()
 
+# --- level calibration tool (D-019) ---
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tools/calibrate/main.cpp)
+  add_executable(mxg_calibrate tools/calibrate/main.cpp)
+  target_link_libraries(mxg_calibrate PRIVATE mxg_core)
+endif()
+
 # --- tests ---
 if(MXG_BUILD_TESTS)
   FetchContent_Declare(Catch2 GIT_REPOSITORY https://github.com/catchorg/Catch2.git GIT_TAG 08092139210881f01a34e60c5f2fd6afa0ea4024)   # v3.16.1 (D-001)
