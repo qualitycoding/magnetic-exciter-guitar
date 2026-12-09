@@ -17,7 +17,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build -
 python3 tests/meta/check_freeze.py && python3 tests/meta/check_headers.py && python3 tests/meta/check_workflows.py
 .venv/bin/python tests/meta/check_golden.py
 ```
-At hand-over every test fails with "not implemented" except T-RT-000 (the allocation counter's self-test) and T-META-001/002/003, which pass from the freeze (research/spikes/06-red/output.txt).
+At hand-over every test fails with "not implemented" except T-RT-000 (the allocation counter's self-test) and T-META-001/002/003, which pass from the freeze, and T-META-004, which passes vacuously until S-001 adds the workflow (research/spikes/06-red/output.txt).
 
 ## Verifying the freeze
 `python3 tests/meta/check_freeze.py` (T-META-001) — equivalent to `sha256sum -c tests/FROZEN_MANIFEST.sha256` plus a check that no unlisted file exists under `tests/`. CI runs it in job `meta`, including on Windows line endings (`.gitattributes` pins `tests/**` to LF).

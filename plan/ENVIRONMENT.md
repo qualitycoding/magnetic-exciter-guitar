@@ -262,7 +262,8 @@ Note: the `meta` job fails until S-008 delivers the render tool; S-001's expecta
 ## 5. Mutation testing (S-MUTATE action 1; CI-first)
 ```
 sudo apt-get update && sudo apt-get install -y clang-19 llvm-19 lld-19
-curl -sSfL -o mull.deb "<asset URL of the Ubuntu 24.04 x86_64 mull-19 package on https://github.com/mull-project/mull/releases/tag/0.39.1>"
+gh release view 0.39.1 --repo mull-project/mull --json assets --jq '.assets[].name'   # list the assets
+gh release download 0.39.1 --repo mull-project/mull --pattern "*mull-19*ubuntu*24.04*amd64*.deb" --output mull.deb   # exactly one match expected; otherwise apply the Mull decision rule
 sudo apt-get install -y ./mull.deb
 mull-runner --version     # must print 0.39.1 and /usr/lib/mull-ir-frontend-19
 ```

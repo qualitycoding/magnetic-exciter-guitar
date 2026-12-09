@@ -77,7 +77,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Depends on: S-002
 - Inputs: `dsp.h` (`modalCoeffs`, `modeWeights`, `ModalString`, `pluckAmplitudes`), D-010, D-012, D-022, spike 08
 - Actions:
-  1. Create `src/core/src/modal.cpp`: coefficients in double; state in float with the complex-rotation update of D-012; forcing and Kirchhoff–Carrier exactly as in the `dsp.h` comment; `modeWeights` returns zeros for x outside (0, length); `configure` keeps the displacement and the previous-sample displacement of each surviving mode index (D-022); `setExtraDamping` multiplies P by exp(−γ_extra k).
+  1. Create `src/core/src/modal.cpp`: coefficients in double; state in float with the complex-rotation update of D-012; forcing and Kirchhoff–Carrier exactly as in the `dsp.h` comment; `modeWeights` returns zeros for x outside (0, length); `configure` keeps the displacement (Im z / ω_d) of each surviving mode index and rescales Re z by the ratio of the new to the old ω_d, so displacement and velocity stay continuous (D-022); `setExtraDamping` multiplies P by exp(−γ_extra k).
   2. Structure of arrays, one loop per polarisation without branches, so the compiler vectorises it (D-012; check with `-fopt-info-vec` on gcc and record the line).
   3. Remove the functions from `stubs.cpp`.
 - Outputs: `src/core/src/modal.cpp`
@@ -128,7 +128,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Depends on: S-003, S-004, S-005
 - Inputs: `engine.h`, D-012..D-019, D-021, D-022, `tools/oracle/mxg_ref.py` (`simulate_single`, `simulate_mono_capture`)
 - Actions:
-  1. Create `src/core/src/engine.cpp` implementing `Engine` per D-012 (rates, decimator), D-013 (loops, assisted/raw modes, mono capture tracking the last note, noise only in active loops, polarity, sense winding sign), D-014 (force law, efficiency 0.02, mass exponent 0.5, Lorentz trim, ramps), D-015 (damping, release), D-016 (pickup flux, 2D, apertures, humbucker double kernel, network, volume), D-017 (positions; EBow fixed in space), D-018 (mappings, allocation, EBow monophonic, pluck, CC80), D-019 (output soft clip before decimation), D-021 (no allocation; FTZ/DAZ), D-022 (legato, bends). `view()` levels are per-string pickup-EMF RMS over the last 100 ms (exponential average, time constant 100 ms).
+  1. Create `src/core/src/engine.cpp` implementing `Engine` per D-012 (rates, decimator), D-013 (loops, assisted/raw modes, mono capture tracking the last note, noise only in active loops, polarity, sense winding sign), D-014 (force law, efficiency 0.02, mass exponent 0.5, Lorentz trim, ramps), D-015 (damping, release), D-016 (pickup flux, 2D, apertures, humbucker double kernel, network, volume), D-017 (positions; EBow fixed in space), D-018 (mappings, allocation, EBow monophonic, pluck, CC80), D-019 (output soft clip after decimation, at the host rate), D-021 (no allocation; FTZ/DAZ), D-022 (legato, bends). `view()` levels are per-string pickup-EMF RMS over the last 100 ms (exponential average, time constant 100 ms).
   2. Delete `src/core/src/stubs.cpp`.
   3. Run all core and rt tests: `./build/mxg_core_tests && ./build/mxg_rt_tests`.
 - Outputs: `src/core/src/engine.cpp`; `stubs.cpp` deleted
@@ -182,7 +182,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Depends on: S-006
 - Inputs: `src/plugin/PluginProcessor.h`, D-010, D-020, D-021, knowledge items subject:juce-headless-testing, subject:juce-vst3-parameter-id-conflict
 - Actions:
-  1. Replace `src/plugin/PluginProcessor.cpp`: APVTS built from `mxg::parameterTable()` (AudioParameterFloat / AudioParameterChoice, `ParameterID{key, 1}`); `prepareToPlay` → `engine.prepare`, `setLatencySamples(engine.latencySamples())`; `processBlock` with `juce::ScopedNoDenormals`, MIDI events applied at their sample positions by splitting the block (note on/off, pitch wheel, CC1 → modWheel, CC80 → Mode normal/harmonic, CC123 → allNotesOff), parameters pushed with `setParam` at each block start from the raw atomics, mono output copied to every output channel; state via `serialiseState`/`parseState` (D-020); `latestView()` from a two-slot buffer with an atomic index.
+  1. Replace `src/plugin/PluginProcessor.cpp`: APVTS built from `mxg::parameterTable()` (AudioParameterFloat / AudioParameterChoice, `ParameterID{key, 1}`); `prepareToPlay` → `engine.prepare`, `setLatencySamples(engine.latencySamples())`; `processBlock` with `juce::ScopedNoDenormals`, MIDI events applied at their sample positions by splitting the block (note on/off, pitch wheel, CC1 → modWheel, CC80 → Mode normal/harmonic, CC123 → allNotesOff), parameters read at each block start from the raw atomics and pushed with `setParam` only when a value differs from the last value pushed (D-018: so the mod-wheel and CC 80 overrides persist), mono output copied to every output channel; state via `serialiseState`/`parseState` (D-020); `latestView()` from the seqlock of D-021.
   2. Grep the JUCE 9.0.6 headers for every JUCE API used (`grep -rn "<name>" build/_deps/juce-src/modules`); add a `static_assert(JUCE_MAJOR_VERSION == 9)`.
 - Outputs: `src/plugin/PluginProcessor.cpp`
 - Evidence produced: T-PLUG-001..003 green
@@ -202,7 +202,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Actions: replace `src/plugin/PluginEditor.cpp`: one control per table row, generated from `parameterTable()` (rotary slider or combo box, attached with APVTS attachments), grouped as Instrument (instrument, scale), Exciter (topology, mode, drive, position, driver_bw, pluck), Strings (sustain, brightness, bend_range), Pickup (pickup_type, pickup_pos, aperture, coil_l_scale, coil_c_scale, volume, tone), Output (output_gain); a fretboard strip (24 frets, instrument's strings) drawing sounding strings, their frets, and the EBow/driver position from `latestView()` at 30 Hz; size 900 × 560, resizable with a fixed aspect. No editor code runs on the audio thread.
 - Outputs: `src/plugin/PluginEditor.cpp`
 - Evidence produced: T-PLUG-004 green; pluginval (T-PLUG-010) opens the editor
-- Done when: T-PLUG-004 passes under `xvfb-run -a` locally and in CI; screenshot `docs/editor.png` rendered by the standalone app under xvfb (`xvfb-run -a sh -c './build/MagneticExciter_artefacts/Release/Standalone/"Magnetic Exciter" & P=$!; sleep 8; import -window root docs/editor.png; kill $P'`) is committed and non-empty.
+- Done when: T-PLUG-004 passes under `xvfb-run -a` locally and in CI; screenshot `docs/editor.png` rendered by the standalone app under xvfb (`xvfb-run -a sh -c './build/MagneticExciter_artefacts/Release/Standalone/"Magnetic Exciter" & P=$!; sleep 8; import -window root docs/editor.png; kill $P'`) is committed, non-empty, and has more than one colour (`identify -format %k docs/editor.png` prints a number above 1).
 - Checkpoint: `completed: [S-010]`
 - On failure: as S-009.
 - Gate: none
@@ -216,11 +216,11 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Depends on: S-007, S-008, S-010
 - Inputs: `.github/workflows/ci.yml`, ENVIRONMENT.md section 4
 - Actions:
-  1. Push; wait for the run; every job must be green, including `pluginval-*` (T-PLUG-010: `pluginval --strictness-level 8 --timeout-ms 120000 --validate <VST3 path>`, exactly as the workflow step with the success line `ALL TESTS PASSED` asserted from the log, per knowledge item subject:pluginval), `sanitizers`, `oldest-toolchain`, `alpine`, `golden`, `meta`, `perf-linux-x64`.
+  1. Push; wait for the run; every job must be green, including the `pluginval` step of each `build-test-*` job except `build-test-linux-arm64` (T-PLUG-010: `pluginval --strictness-level 8 --timeout-ms 120000 --validate <VST3 path>`, exactly as the workflow step with the success line `ALL TESTS PASSED` asserted from the log, per knowledge item subject:pluginval), `sanitizers`, `oldest-toolchain`, `alpine`, `golden`, `meta`, `perf-linux-x64`.
   2. Show the pluginval guard can fail: on a throwaway branch `impl-$RUN-neg`, make `processBlock` write NaN into the first sample of every block (pluginval's audio checks fail on non-finite output), push, confirm the pluginval step fails, delete the branch. If that run's pluginval step passes, record it in `DEVIATIONS.md` and use an editor that throws in its constructor instead.
 - Outputs: CI run IDs
 - Evidence produced: T-PLUG-010, T-META-001..005
-- Done when: one CI run on `impl-$RUN` has every job green; the negative run's pluginval step failed; both run IDs are in `.checkpoints/state.json`.
+- Done when: one CI run on `impl-$RUN` has every job green (per-test results read from the junit report `core-tests.xml` in each job's `reports-*` artefact, not from the job colour alone); the negative run's pluginval step failed; both run IDs are in `.checkpoints/state.json`.
 - Checkpoint: `ci_green_run: <id>`
 - On failure: decision rules in DECISIONS (pluginval, dependency install).
 - Gate: none

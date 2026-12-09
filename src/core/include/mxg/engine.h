@@ -99,7 +99,8 @@ public:
     int latencySamples() const;  // host samples; 16 when oversampling, else 0
 
     // Real-time safe from here on: no allocation, no locks, no I/O (D-021).
-    void setParam(ParamId id, float value);          // sanitised; applied at the next block boundary
+    void setParam(ParamId id, float value);          // sanitised; stored at once (D-021); coefficients of sounding
+                                                      // strings recomputed at the next block boundary
     void noteOn(int midiNote, float velocity);       // velocity 0..1; 0 behaves as noteOff
     void noteOff(int midiNote);
     // Plays a given string at a given fret (bypasses allocation; used by tests and the editor). velocity 0..1.
