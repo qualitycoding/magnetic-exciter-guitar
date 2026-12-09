@@ -72,3 +72,18 @@ No risk is `speculative`: each names a concrete failure path. Accepted (mitigati
 | R-044 | CC normalisation unspecified. | implementer misinterpretation | Low | remote | mitigated: D-018 v/127 and pitch-wheel mapping |
 
 Residual items V-R-006, V-R-007, V-R-012, V-R-014, V-R-015/017/018, V-R-016, V-R-020, V-R-021, V-R-023, V-R-025 are folded into the status of R-006, R-007, R-012, R-014, R-015/017/018, R-016, R-020, R-021, R-023 and R-025 above.
+
+## Round 3 (2026-12-09, fresh T2 reviewer; narrative in `premortem/round-3.md`)
+
+No Critical or High item: the pre-mortem converged at round 3 of 5.
+
+| ID | Risk | Lens | Severity | Likelihood | Status |
+|---|---|---|---|---|---|
+| R-045 | Mode switch on a sounding string changed the make-up gain instantly (up to +9.3 dB). | audio realism | Medium | plausible | mitigated by decision only: D-019 latches M per string at note-on; no frozen switch test; residual Low |
+| R-046 | Mounted Harmonic on guitar E4 locks to partial 3 from fret 20–21, not only at 24; level −10 to −15 dB. | invalid research assumptions; integrity | Medium | expected | accepted: recorded in D-013 and C-027; frets 19–23 untested, judged at G-LISTEN demo 11; residual Medium |
+| R-047 | Drive crossing 0 switches bias and loop with no ramp (about −55 dB thump). | audio quality | Low | plausible | accepted |
+| R-048 | T-PERF-001's six-sounding check no longer proves the loops run. | integrity | Low | plausible | accepted: T-CORE-030/039 cover loop activity |
+| R-049 | Initial 'last value pushed' unspecified; a first-block CC override could be cancelled. | implementer misinterpretation | Low | remote | mitigated: D-018 initialises it in prepareToPlay |
+| R-050 | Leftover text: D-019 formula, clip comments, exciterFraction under the clamp. | integrity | Low | plausible | mitigated: texts aligned |
+| R-051 | Evidence job treats any fetch failure as an absent branch. | operational | Low | remote | accepted: fails safe, no history lost |
+| R-052 | Raw modes reuse their family's M; levels unmeasured. | audio realism | Low | plausible | accepted: stated in D-019; G-LISTEN |

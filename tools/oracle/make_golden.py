@@ -228,7 +228,7 @@ emit(f"inline constexpr int regime_case_count = {len(recs)};")
 # 14. level calibration targets for T-CORE-039 (D-019, pre-mortem R-005/R-006/V-R-006): from the regime data, the tail
 # EMF (dBV) of the Normal- and Harmonic-mode cases at frets 0 and 12 per (topology, instrument, mode) set. The make-up
 # gain M of a set puts its median at -18 dBFS, lowered where needed so that its loudest case sits at -9 dBFS (peak
-# about 0.5, soft-clip gain reduction under 1 dB). Each set's calibrated median is emitted; the per-case window is the
+# about 0.5, soft-clip gain reduction about 1 dB; the test's peak bound 0.9 allows up to 4.3 dB). Each set's calibrated median is emitted; the per-case window is the
 # lowest and highest calibrated case over all sets, with 6 dB margin each side, the upper end capped at -3 dBFS.
 import statistics
 sets = {}
