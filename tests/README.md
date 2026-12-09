@@ -14,9 +14,9 @@ Rules every frozen test follows (from R0 lessons; see research/PRIOR_KNOWLEDGE.m
    against planted failures (research/spikes/06-red/meta-negative.txt).
 
 Executables and tags:
-- `mxg_core_tests` (Catch2): T-CORE-001..055. Tag `[slow]` marks T-CORE-030, -032, -034 (minutes, not hours).
+- `mxg_core_tests` (Catch2): T-CORE-001..055. Tag `[slow]` marks T-CORE-030, -032, -034, -039 (minutes, not hours).
 - `mxg_rt_tests`: T-RT-000, T-RT-001.
 - `mxg_perf`: T-PERF-001 (gating only on the runner class in plan/ENVIRONMENT.md).
-- `mxg_plugin_tests` (JUCE + Catch2): T-PLUG-001..004 (T-PLUG-004 needs a display; xvfb-run on Linux).
+- `mxg_plugin_tests` (JUCE + Catch2): T-PLUG-001..006 (T-PLUG-004 needs a display; xvfb-run on Linux).
 - `tests/meta/*.py`: T-META-001..005, run with Python 3.12 from plan/ENVIRONMENT.md.
 - pluginval (T-PLUG-010) runs in CI only (plan/PLAN.md S-011).

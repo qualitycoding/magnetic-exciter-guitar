@@ -21,7 +21,7 @@ At a gate the implementer halts, writes `GATE-<id>.md` from the template in `HAN
 
 ## G-PERF — performance target cannot be met (S-007), only if triggered
 - **Trigger:** T-PERF-001 still fails after the DECISIONS decision rule's optimisation steps.
-- **Evidence bundle:** `perf.txt` from the last three `perf-linux-x64` runs, the profile (`perf record` top 20 symbols), the f_cut experiment results with T-CORE-030/031 outcomes.
+- **Evidence bundle:** the `realtime_fraction` lines and median from the logs of the last three `perf-linux-x64` runs (the job uploads no artefact; copy them into `reviews/perf.txt`), a local profile saved as `reviews/perf-profile.txt` (`apt-get install -y linux-tools-generic`, then `perf record -g ./build/mxg_perf 100` and `perf report --stdio | head -40`; if `perf` cannot run in the sandbox, say so in the file), the f_cut experiment results with T-CORE-030/031 outcomes.
 - **Questions:** 1. Accept a relaxed target (state the fraction)? 2. Or reduce the modelled bandwidth (state f_cut)? 3. Or stop?
 - **Allowed responses:** `relax-to: <fraction>`; `fcut-to: <Hz>`; `stop` (then `BLOCKED.md`; S-RETRO and S-KNOW still run, pre-mortem R-027).
 - **Branches:** `relax-to` → amend T-PERF-001's threshold through the amendment machinery (2E.4) and continue; `fcut-to` → decision recorded, T-CORE-030/031 must still pass; `stop` → `BLOCKED.md`.

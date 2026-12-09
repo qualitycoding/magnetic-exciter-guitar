@@ -279,7 +279,7 @@ jobs:
             git checkout -q --orphan evidence/G-LISTEN
           fi
           cp ../out/*.wav . && sha256sum *.wav > SHA256SUMS
-          printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s. No reference recordings (plan D-030).\n' "$GITHUB_SHA" > README.md
+          printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s; each demo'"'"'s settings are in that events file. No reference recordings (plan D-030).\n\nFiles:\n' "$GITHUB_SHA" > README.md && ls *.wav | sed 's/^/- /' >> README.md
           git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "G-LISTEN evidence for $GITHUB_SHA"
           git -c http.extraheader="AUTHORIZATION: basic $AUTH" push "$URL" evidence/G-LISTEN
           echo "evidence commit: $(git rev-parse HEAD)"   # GATE-G-LISTEN.md links archive/<this SHA>.zip
