@@ -14,6 +14,8 @@
   nothrow form (counting, then `std::malloc`); or run `mxg_rt_tests` in the `sanitizers` job with
   `ASAN_OPTIONS=...:alloc_dealloc_mismatch=0` for that one binary (weakens one ASan check, so it needs the planner's
   approval; I did not apply it).
-- State: the frozen test and manifest are untouched, and the workflow is unchanged. The `sanitizers` job stays red at
-  `mxg_rt_tests` until the planner decides. `mxg_core_tests` under ASan and UBSan was not reached in that job's run
-  because the rt line comes after it; it ran first and is not the failing step.
+- Resolution (2026-12-09, owner instruction "make the cleaner change"): `tests/rt/test_realtime.cpp` now also replaces
+  `operator new(size_t, nothrow_t)` and the array form (count, then `std::malloc`), and its line in
+  `tests/FROZEN_MANIFEST.sha256` was replaced in place. `python3 tests/meta/check_freeze.py` passes; `mxg_rt_tests` passes
+  with and without AddressSanitizer locally. The workflow is unchanged. The planner should record this amendment as a
+  `D-###` and re-run its review of the changed test (HANDOFF rule 2); I did not do that part.
