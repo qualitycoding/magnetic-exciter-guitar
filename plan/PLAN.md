@@ -1,0 +1,352 @@
+# Plan: magnetic-exciter guitar/bass VST3 + Standalone
+
+<!-- STATUS HEADER: written in Phase 5 -->
+
+Read `HANDOFF.md` first. Every step follows the template of protocol 3.1. "Done when" lists frozen tests (FROZEN = in `tests/FROZEN_MANIFEST.sha256`) and post-conditions. Paths are relative to the repository root. `$RUN` is the run ID `20261205T104110Z-magnetic-exciter-vst-plan`. Every step ends by appending to `EXECUTION_LOG.md`, committing once (message `S-###: <title>`), rewriting `.checkpoints/state.json` in that commit, pushing, and verifying with `git ls-remote origin impl-$RUN` that the remote head equals local `HEAD` (Rule 6).
+
+Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) → S-006 → S-007 → S-008 → S-009 → S-010 → S-011 → S-REVIEW → S-ADVERSARIAL → S-MUTATE → S-LISTEN → S-INTEGRATE → S-RETRO → S-KNOW.
+
+---
+
+### S-000 Environment & access verification
+- Tier: T4
+- Profile: software
+- Depends on: none
+- Inputs: `plan/ENVIRONMENT.md`, `plan/PROFILE.md`, `HANDOFF.md`
+- Actions:
+  1. `git fetch origin gen-$RUN && git checkout -b impl-$RUN origin/gen-$RUN`.
+  2. Read every `GATE-*.md` on the branch (none at start). Run `git ls-remote https://github.com/qualitycoding/Lessons HEAD` and the same for `knowledge`; list lessons tagged `domain:audio`, `tech:juce`, `tech:cpp`, `tech:cmake`, `tech:github-actions` newer than commit c281f55 and append any new prevention rule to `research/PRIOR_KNOWLEDGE.md` under "Added at S-000".
+  3. Run the setup commands of `plan/ENVIRONMENT.md` sections 1–3 exactly.
+  4. Re-run the 0.1 checks from this environment: `gh api repos/qualitycoding/magnetic-exciter-guitar --jq '{default_branch,visibility,permissions}'` must show `default_branch: main`, `visibility: public`, `push: true`; `git ls-remote origin` succeeds; hosts `github.com`, `pypi.org` reachable (`curl -sSfI https://pypi.org/simple/numpy/ -o /dev/null`).
+  5. Classify the environment (probe: start `setsid nohup sleep 600 &`, check it is alive in the next tool call and in the next turn; a recycled container or a killed process ⇒ `ephemeral`). Record class and evidence in `.checkpoints/state.json`. If `ephemeral`, read `protocols/modules/ephemeral.md` of qualitycoding/skills and follow it for every long step (this plan was built on a `stable` classification).
+  6. Verify the freeze: `python3 tests/meta/check_freeze.py` (T-META-001).
+  7. Create `EXECUTION_LOG.md` with header `| UTC time | step | attempt | outcome | commit | note |` and `DEVIATIONS.md` with header `# Deviations`.
+- Outputs: `EXECUTION_LOG.md`, `DEVIATIONS.md`, `.checkpoints/state.json`
+- Evidence produced: none
+- Done when: T-META-001 exits 0; every check in action 4 passes; `EXECUTION_LOG.md` and `DEVIATIONS.md` exist and are non-empty.
+- Checkpoint: `phase: implementation, completed: [S-000], environment_class`
+- On failure: halt and write `BLOCKED.md` listing exactly what is missing.
+- Gate: none
+- Relevant decisions/claims: D-001, D-003, C-001..C-008
+- Lessons applied: L-20261130T165500Z-default-branch-assumed-from-empty-repo, L-…-probe-environment-class-at-run-start, L-…-addendum-adopted-after-run-and-stores-not-read
+- Exclusive resources: none
+
+### S-001 Repository scaffold and CI bootstrap
+- Tier: T3
+- Profile: software
+- Depends on: S-000
+- Inputs: `CMakeLists.txt`, `src/`, `tests/`, `plan/ENVIRONMENT.md` section 4 (workflow), `plan/DECISIONS.md` D-004, D-005
+- Actions:
+  1. Add `LICENSE` (Apache-2.0 full text from https://www.apache.org/licenses/LICENSE-2.0.txt), `NOTICE.md` (text in ENVIRONMENT.md section 6), `.gitignore` (`build*/`, `__pycache__/`, `*.wav` except under `demos/`), `.gitattributes` (`tests/** text eol=lf`, `tools/** text eol=lf`, `*.inc text eol=lf`), and `README.md` (purpose, build commands from ENVIRONMENT.md, test commands, licence note; every behaviour sentence cites a test ID).
+  2. Write `.github/workflows/ci.yml` exactly as `plan/ENVIRONMENT.md` section 4 specifies (job names unique; matrix `fail-fast: false`).
+  3. Run `python3 tests/meta/check_workflows.py` (T-META-004).
+  4. Show T-META-004 can fail: copy `ci.yml` to `/tmp/bad.yml`, add `continue-on-error: true` to a step, place it in `.github/workflows/zz-bad.yml`, run the check, record the non-zero exit in `EXECUTION_LOG.md`, delete the file.
+  5. Push and open no pull request yet; read the first CI run (`gh run list --branch impl-$RUN --limit 1`, then `gh run view <id> --log-failed`). Expected at this point: core, rt and plugin tests fail (stubs); every build step and the meta jobs pass.
+- Outputs: `LICENSE`, `NOTICE.md`, `.gitignore`, `.gitattributes`, `README.md`, `.github/workflows/ci.yml`
+- Evidence produced: T-META-004 run
+- Done when: T-META-004 exits 0 on the real workflow and non-zero on the planted file; the CI run on `impl-$RUN` shows every job's build step green on all five platforms and the test steps red only with "not implemented"; run ID recorded in `.checkpoints/state.json`.
+- Checkpoint: `ci_run_ids: [<id>]`
+- On failure: a build failure on one platform → read the log, fix CMake or the workflow (never a test), retry up to 3 times; then `BLOCKED.md`.
+- Gate: none
+- Relevant decisions/claims: D-004, D-005, D-007, C-005, C-006
+- Lessons applied: L-20261204T210600Z-release-checks-did-not-prove-what-they-named, L-20261130T175845Z-ci-guard-written-inline-never-run-against-a-pass, L-…-browser-suite-first-ran-after-the-whole-implementation (CI from the first step)
+- Exclusive resources: none
+
+### S-002 Tables, damping, parameters, state and allocation
+- Tier: T3
+- Profile: software
+- Depends on: S-001
+- Inputs: `src/core/include/mxg/dsp.h`, `src/core/include/mxg/engine.h`, `plan/DECISIONS.md` D-011, D-015, D-018, D-020, `tools/oracle/params.py`, `tools/oracle/mxg_ref.py`
+- Actions:
+  1. Create `src/core/src/tables.cpp` (`scaleLength`, `strings`, `tensionForTuning`, `dampingFromT60`), `src/core/src/params.cpp` (`parameterTable`, `paramSpec`, `sanitiseParam`, `driveGain`, `positionFraction`, `defaultParams`, `serialiseState`, `parseState`), `src/core/src/alloc.cpp` (`allocateString`), copying the numbers from D-011 and D-020 (never from memory).
+  2. Remove the corresponding functions from `src/core/src/stubs.cpp`.
+  3. Build and run: `cmake --build build -j && ./build/mxg_core_tests "[tables],[damping],[params],[state],[alloc]"`.
+- Outputs: the three source files; `stubs.cpp` reduced
+- Evidence produced: T-CORE-001, T-CORE-002, T-CORE-050..055 green
+- Done when: T-CORE-001, -002, -050, -051, -052, -053, -054, -055 pass locally and in CI on all five platforms.
+- Checkpoint: `completed: [S-002]`
+- On failure: a golden mismatch → compare with `tools/oracle` line by line; fix the C++; never edit a fixture.
+- Gate: none
+- Relevant decisions/claims: D-011, D-015, D-018, D-020, C-016, C-024
+- Lessons applied: L-…-control-mapping-formulas-unverified (driveGain/positionFraction gated by T-CORE-052), L-…-layout-rules-frozen-before-owner-confirmed (A-023 listed for the owner)
+- Exclusive resources: none
+
+### S-003 Modal string
+- Tier: T2
+- Profile: software
+- Depends on: S-002
+- Inputs: `dsp.h` (`modalCoeffs`, `modeWeights`, `ModalString`, `pluckAmplitudes`), D-010, D-012, D-022, spike 08
+- Actions:
+  1. Create `src/core/src/modal.cpp`: coefficients in double; state in float with the complex-rotation update of D-012; forcing and Kirchhoff–Carrier exactly as in the `dsp.h` comment; `modeWeights` returns zeros for x outside (0, length); `configure` keeps the displacement and the previous-sample displacement of each surviving mode index (D-022); `setExtraDamping` multiplies P by exp(−γ_extra k).
+  2. Structure of arrays, one loop per polarisation without branches, so the compiler vectorises it (D-012; check with `-fopt-info-vec` on gcc and record the line).
+  3. Remove the functions from `stubs.cpp`.
+- Outputs: `src/core/src/modal.cpp`
+- Evidence produced: T-CORE-003, -004, -020, -021, -022 green
+- Done when: those tests pass locally and in CI on all five platforms; `stubs.cpp` contains no modal function.
+- Checkpoint: `completed: [S-003]`
+- On failure: T-CORE-020 frequency error ≥ 0.05 cent → the update is not the complex-rotation form; re-read D-012.
+- Gate: none
+- Relevant decisions/claims: D-012, D-022, C-012, C-013, C-014, C-015, C-039
+- Lessons applied: L-…-spike-caught-filter-and-bandwidth-defects
+- Exclusive resources: none
+
+### S-004 Filters, nonlinearities and exciter helpers
+- Tier: T3
+- Profile: software
+- Depends on: S-002
+- Inputs: `dsp.h` (Novak, logCosh, Adaa1Tanh, OnePoleHP, OnePoleAP, BandPass, RLCoil, loopLagRad, compensatedCentre, choosePartial), `tools/oracle/mxg_ref.py`
+- Actions: create `src/core/src/blocks.cpp` implementing each to match the oracle function of the same name (clamp every corner to 0.45 fs; ADAA state and arithmetic in double); remove them from `stubs.cpp`.
+- Outputs: `src/core/src/blocks.cpp`
+- Evidence produced: T-CORE-005..008, T-CORE-011 green
+- Done when: those tests pass locally and in CI on all five platforms.
+- Checkpoint: `completed: [S-004]`
+- On failure: as S-002.
+- Gate: none
+- Relevant decisions/claims: D-013, D-016, D-019, C-017, C-020, C-025
+- Lessons applied: L-20261120T150000Z-bilinear-prewarp-unguarded-near-nyquist
+- Exclusive resources: none
+
+### S-005 Pickup network and decimator
+- Tier: T3
+- Profile: software
+- Depends on: S-002
+- Inputs: `dsp.h` (`pickupNetwork`, `bilinear3`, `Iir3`, `HalfBandDecimator`), D-012, D-016
+- Actions: create `src/core/src/pickup.cpp`; the decimator taps are the 65 values of `golden::halfband_taps` copied into a `constexpr std::array<double, 65>` in the source (generated once by `python3 -c "from scipy import signal; print(list(signal.firwin(65,0.5,window=('kaiser',9.0))))"` with the pinned scipy, output pasted and the command quoted in a comment); output convention as in `dsp.h`; remove from `stubs.cpp`.
+- Outputs: `src/core/src/pickup.cpp`
+- Evidence produced: T-CORE-009, T-CORE-010 green
+- Done when: those tests pass locally and in CI on all five platforms.
+- Checkpoint: `completed: [S-005]`
+- On failure: as S-002.
+- Gate: none
+- Relevant decisions/claims: D-012, D-016, C-018, C-019
+- Lessons applied: L-20261007T150300Z-hand-typed-frozen-constant (taps generated by a quoted command)
+- Exclusive resources: none
+
+### S-006 Engine
+- Tier: T2
+- Profile: software
+- Depends on: S-003, S-004, S-005
+- Inputs: `engine.h`, D-012..D-019, D-021, D-022, `tools/oracle/mxg_ref.py` (`simulate_single`, `simulate_mono_capture`)
+- Actions:
+  1. Create `src/core/src/engine.cpp` implementing `Engine` per D-012 (rates, decimator), D-013 (loops, assisted/raw modes, mono capture tracking the last note, noise only in active loops, polarity, sense winding sign), D-014 (force law, efficiency 0.02, mass exponent 0.5, Lorentz trim, ramps), D-015 (damping, release), D-016 (pickup flux, 2D, apertures, humbucker double kernel, network, volume), D-017 (positions; EBow fixed in space), D-018 (mappings, allocation, EBow monophonic, pluck, CC80), D-019 (output soft clip before decimation), D-021 (no allocation; FTZ/DAZ), D-022 (legato, bends). `view()` levels are per-string pickup-EMF RMS over the last 100 ms (exponential average, time constant 100 ms).
+  2. Delete `src/core/src/stubs.cpp`.
+  3. Run all core and rt tests: `./build/mxg_core_tests && ./build/mxg_rt_tests`.
+- Outputs: `src/core/src/engine.cpp`; `stubs.cpp` deleted
+- Evidence produced: T-CORE-030..037, T-RT-001 green
+- Done when: every test in `mxg_core_tests` and `mxg_rt_tests` passes locally and in CI on all five platforms and in the sanitizer job; `src/core/src/stubs.cpp` no longer exists.
+- Checkpoint: `completed: [S-006]`
+- On failure: follow the decision rule "A regime case fails" (DECISIONS); T-RT-001 failure → find the allocation with the sanitizer job's stack or `ltrace`; never pre-allocate in `process`.
+- Gate: none
+- Relevant decisions/claims: D-012..D-022, C-026..C-029, C-033
+- Lessons applied: L-20261007T150700Z-regime-selection-per-note, L-…-audio-thread-takes-mutex-and-copies-vectors, skill audio-dsp-verification
+- Exclusive resources: none
+
+### S-007 Performance gate
+- Tier: T3
+- Profile: software
+- Depends on: S-006
+- Inputs: `tests/perf/perf_main.cpp`, `.github/workflows/ci.yml` job `perf-linux-x64`
+- Actions: run `./build/mxg_perf 0.25` locally (informational); push; read the `perf-linux-x64` job log and copy the `realtime_fraction` line into `EXECUTION_LOG.md`. Show the gate can fail once: run `./build/mxg_perf 0.0001` and record the exit status 1.
+- Outputs: log lines
+- Evidence produced: T-PERF-001
+- Done when: CI job `perf-linux-x64` passes with `realtime_fraction ≤ 0.25` and `sounding=6`; the planted failure exited 1.
+- Checkpoint: `perf: {fraction, runner_image}`
+- On failure: decision rule "T-PERF-001 fails" (DECISIONS); relaxing the target needs gate `G-PERF`.
+- Gate: G-PERF (only if the target cannot be met)
+- Relevant decisions/claims: A-009, D-012, C-030
+- Lessons applied: L-20261130T165503Z-intake-performance-targets-without-a-gate, L-20261101T041800Z-perf-harness-must-exercise-what-it-reports
+- Exclusive resources: CI runner of job perf-linux-x64
+
+### S-008 Render tool and demos
+- Tier: T3
+- Profile: software
+- Depends on: S-006
+- Inputs: D-031, `tests/meta/check_render.py`
+- Actions:
+  1. Create `tools/render/main.cpp`: `mxg_render <events> <out.wav>`; parses the event format of D-031 (reject unknown types with exit 2), renders at 48 kHz mono, writes a RIFF WAVE float32 file (format tag 3) with a hand-written header; deterministic (fixed noise seed 1).
+  2. Write the ten demo event files `demos/01-melody-ebow.events` … `demos/10-raw-modes.events` per D-031, each 6–20 s.
+  3. Run `python3 tests/meta/check_render.py build/mxg_render` (T-META-005).
+- Outputs: `tools/render/main.cpp`, `demos/*.events`
+- Evidence produced: T-META-005 green
+- Done when: T-META-005 passes locally and in CI (job `meta`).
+- Checkpoint: `completed: [S-008]`
+- On failure: fix the tool or event files; never the check.
+- Gate: none
+- Relevant decisions/claims: D-019, D-031
+- Lessons applied: L-…-generative-audio-claims-made-without-listening (no realism claims in README until G-LISTEN)
+- Exclusive resources: none
+
+### S-009 JUCE processor
+- Tier: T2
+- Profile: software
+- Depends on: S-006
+- Inputs: `src/plugin/PluginProcessor.h`, D-010, D-020, D-021, knowledge items subject:juce-headless-testing, subject:juce-vst3-parameter-id-conflict
+- Actions:
+  1. Replace `src/plugin/PluginProcessor.cpp`: APVTS built from `mxg::parameterTable()` (AudioParameterFloat / AudioParameterChoice, `ParameterID{key, 1}`); `prepareToPlay` → `engine.prepare`, `setLatencySamples(engine.latencySamples())`; `processBlock` with `juce::ScopedNoDenormals`, MIDI events applied at their sample positions by splitting the block (note on/off, pitch wheel, CC1 → modWheel, CC80 → Mode normal/harmonic, CC123 → allNotesOff), parameters pushed with `setParam` at each block start from the raw atomics, mono output copied to every output channel; state via `serialiseState`/`parseState` (D-020); `latestView()` from a two-slot buffer with an atomic index.
+  2. Grep the JUCE 9.0.6 headers for every JUCE API used (`grep -rn "<name>" build/_deps/juce-src/modules`); add a `static_assert(JUCE_MAJOR_VERSION == 9)`.
+- Outputs: `src/plugin/PluginProcessor.cpp`
+- Evidence produced: T-PLUG-001..003 green
+- Done when: T-PLUG-001, -002, -003 pass locally (Linux) and in CI on the four pluginval platforms and arm64 Linux.
+- Checkpoint: `completed: [S-009]`
+- On failure: an API missing at 9.0.6 → decision rule in DECISIONS.
+- Gate: none
+- Relevant decisions/claims: D-010, D-020, D-021, C-031, C-032
+- Lessons applied: L-…-juce-api-assumed-from-memory, L-…-juce-code-delivered-uncompiled-again, L-…-host-facing-accessors-missing, L-…-test-written-against-guessed-processor-api
+- Exclusive resources: none
+
+### S-010 Editor
+- Tier: T3
+- Profile: software
+- Depends on: S-009
+- Inputs: `src/plugin/PluginEditor.h`, A-011, D-020, skill juce-plugin-glue-checks
+- Actions: replace `src/plugin/PluginEditor.cpp`: one control per table row, generated from `parameterTable()` (rotary slider or combo box, attached with APVTS attachments), grouped as Instrument (instrument, scale), Exciter (topology, mode, drive, position, driver_bw, pluck), Strings (sustain, brightness, bend_range), Pickup (pickup_type, pickup_pos, aperture, coil_l_scale, coil_c_scale, volume, tone), Output (output_gain); a fretboard strip (24 frets, instrument's strings) drawing sounding strings, their frets, and the EBow/driver position from `latestView()` at 30 Hz; size 900 × 560, resizable with a fixed aspect. No editor code runs on the audio thread.
+- Outputs: `src/plugin/PluginEditor.cpp`
+- Evidence produced: T-PLUG-004 green; pluginval (T-PLUG-010) opens the editor
+- Done when: T-PLUG-004 passes under `xvfb-run -a` locally and in CI; screenshot `docs/editor.png` rendered by the standalone app under xvfb (`xvfb-run -a ./build/MagneticExciter_artefacts/Release/Standalone/"Magnetic Exciter" & sleep 5; import -window root docs/editor.png`) is committed and non-empty.
+- Checkpoint: `completed: [S-010]`
+- On failure: as S-009.
+- Gate: none
+- Relevant decisions/claims: A-011, D-020
+- Lessons applied: L-…-ui-compiled-but-never-run-and-smoke-test-abandoned, L-…-edocontrol-differs-from-plan (tick each bullet of this step in EXECUTION_LOG.md)
+- Exclusive resources: none
+
+### S-011 Full CI: pluginval, sanitizers, oldest toolchain, golden and meta jobs green
+- Tier: T3
+- Profile: software
+- Depends on: S-007, S-008, S-010
+- Inputs: `.github/workflows/ci.yml`, ENVIRONMENT.md section 4
+- Actions:
+  1. Push; wait for the run; every job must be green, including `pluginval-*` (T-PLUG-010: `pluginval --strictness-level 8 --validate-in-process --timeout-ms 120000 --validate <VST3 path>` with the success line `ALL TESTS PASSED` asserted from the log, per knowledge item subject:pluginval), `sanitizers`, `oldest-toolchain`, `alpine`, `golden`, `meta`, `perf-linux-x64`.
+  2. Show the pluginval guard can fail: on a throwaway branch `impl-$RUN-neg`, make `getTailLengthSeconds` return NaN, push, confirm the pluginval step fails, delete the branch.
+- Outputs: CI run IDs
+- Evidence produced: T-PLUG-010, T-META-001..005
+- Done when: one CI run on `impl-$RUN` has every job green; the negative run's pluginval step failed; both run IDs are in `.checkpoints/state.json`.
+- Checkpoint: `ci_green_run: <id>`
+- On failure: decision rules in DECISIONS (pluginval, dependency install).
+- Gate: none
+- Relevant decisions/claims: D-005, D-007, C-004
+- Lessons applied: L-…-vst3-validator-not-in-local-suite, L-…-pluginval-success-marker, L-20261204T210100Z-plan-checks-that-cannot-fail
+- Exclusive resources: none
+
+### S-REVIEW Traditional code review
+- Tier: T2 (fresh-context agent that wrote none of the code; if no subagent can be spawned, a new session with only the branch)
+- Profile: software
+- Depends on: S-011
+- Inputs: `git diff origin/main...impl-$RUN`
+- Actions: review per protocol 3.8.1 (bad code, untested paths mapped to frozen tests, security incl. state parsing and MIDI handling, outdated dependencies compared with the pins' current releases on the review date); classify findings by Global Rule 4; fix Critical/High (new tests through the amendment machinery); one lesson per fixed finding class.
+- Outputs: `reviews/CODE_REVIEW.md`
+- Evidence produced: review findings
+- Done when: `reviews/CODE_REVIEW.md` exists, lists every finding with severity and a fix commit or `R-###`; no open Critical/High.
+- Checkpoint: `completed: [S-REVIEW]`
+- On failure: n/a (findings are the output)
+- Gate: none
+- Relevant decisions/claims: all
+- Lessons applied: L-…-review-caught-defects-not-recorded-as-lessons
+- Exclusive resources: none
+
+### S-ADVERSARIAL Adversarial review
+- Tier: T2
+- Profile: software
+- Depends on: S-REVIEW
+- Inputs: built plug-in and core
+- Actions: per protocol 3.8.2: hostile state blobs, parameter automation storms at block sizes 1..4096, sample-rate switches mid-stream, MIDI floods (10 000 events per block), reentrancy of `setStateInformation` during playback, extreme bends and scale factors, every topology × mode. Confirmed breaks become frozen tests (amendment) or `R-###`.
+- Outputs: `reviews/ADVERSARIAL_REVIEW.md`
+- Evidence produced: new frozen tests if any
+- Done when: the report exists; no open Critical/High break.
+- Checkpoint: `completed: [S-ADVERSARIAL]`
+- On failure: n/a
+- Gate: none
+- Relevant decisions/claims: A-018, D-020, D-021
+- Lessons applied: L-…-intermittent-host-failure-needs-a-stress-test
+- Exclusive resources: none
+
+### S-MUTATE Mutation testing of the DSP core
+- Tier: T3
+- Profile: software
+- Depends on: S-ADVERSARIAL
+- Inputs: skills `mutation-testing-in-ci`, `mutation-sharding`; ENVIRONMENT.md section 5
+- Actions:
+  1. First action (1.3.6.4 spike, because the install could not be verified at planning time): on `ubuntu-24.04`, run ENVIRONMENT.md section 5 install commands; `mull-runner --version` must print 0.39.1 and the LLVM 19 plugin. On failure apply the Mull decision rule.
+  2. Build `mxg_core_tests` with clang-19, `-O0 -g -grecord-command-line -fpass-plugin=/usr/lib/mull-ir-frontend-19`, config `mull.yml` (`includePaths: ["src/core/src/.*"]`, `excludePaths: ["tests/.*", "_deps/.*"]`).
+  3. Measure: baseline test time of the fast list (`mxg_core_tests "~[slow]"`) and the mutant count (`mull-runner --dry-run`); estimate `mutants × time / 4 workers` + build; record in `reviews/MUTATION.md`. If over 60 min, shard per source file (skill mutation-sharding).
+  4. Fast-test list = all of `mxg_core_tests` except `[slow]` (T-CORE-030, -032, -034); omission recorded in `DEVIATIONS.md` (mutants only those kill count as survivors).
+  5. Run; compute the score with `scripts/mull_score.py` from the skill's references (copied into `scripts/`) reading the SQLite report, `--min-mutants 100`; set the floor 5 points below the first full score (never above 70 %); show the gate failing once with `--floor 101`.
+  6. Add workflow `mutation.yml` with the three tiers of the skill (PR/push incremental, weekly full on `main` that opens an issue on failure, manual dispatch) and the aggregator job `mutation-gate` as the only required mutation check; scheduled failures notify the repository owner via an opened issue.
+  7. Work survivors worst file first; new tests through the amendment machinery.
+- Outputs: `mull.yml`, `.github/workflows/mutation.yml`, `scripts/mull_score.py`, `scripts/mull_include_paths.py`, `reviews/MUTATION.md`
+- Evidence produced: mutation score
+- Done when: the full run's report exists with ≥ 100 mutants, the score is at or above the recorded floor, the planted `--floor 101` run failed, and `mutation-gate` is green on `impl-$RUN`.
+- Checkpoint: `mutation: {score, floor, mutants}`
+- On failure: Mull decision rule; mutation testing never blocks S-LISTEN.
+- Gate: none
+- Relevant decisions/claims: A-016, D-006, C-008, C-009
+- Lessons applied: L-…-mull-reruns-whole-suite-per-mutant, L-…-start-mutation-review-at-lowest-file
+- Exclusive resources: none
+
+### S-LISTEN Demo listening gate
+- Tier: T3
+- Profile: software (audio flag)
+- Depends on: S-008, S-011
+- Inputs: D-030, D-031, skill audio-blind-listening-validation
+- Actions:
+  1. Push a commit whose message contains `[gate-evidence G-LISTEN]`; the CI job `listening-evidence` renders the ten demos and pushes them with `SHA256SUMS` and `README.md` (demo list, settings) to the orphan branch `evidence/G-LISTEN` (no reference audio exists, D-030).
+  2. Write `GATE-G-LISTEN.md` (template 3.3) with the zip URL `https://github.com/qualitycoding/magnetic-exciter-guitar/archive/refs/heads/evidence/G-LISTEN.zip`, per-file raw URLs and the questions of `plan/GATES.md` G-LISTEN; commit, push, report in chat; wait.
+  3. On `iterate: <notes>`: follow the skill's iterate procedure (measure what was named at 1 ms resolution, one general-mechanism change per difference, re-run all frozen tests, re-render, round + 1; at most 3 rounds).
+  4. On `add-references: <paths>`: build 12 blind pairs per the skill with the owner's recordings (cut at detected onsets, new seed, pass ≤ 8 of 12 correct); pairs reach the owner privately if the recordings are not redistributable.
+- Outputs: `GATE-G-LISTEN[-rN].md`, branch `evidence/G-LISTEN`
+- Evidence produced: listener responses
+- Done when: `GATE-G-LISTEN*.md` has `Status: ANSWERED` with response `proceed` or `proceed-with-rescope: <text>`.
+- Checkpoint: `listen_rounds: N`
+- On failure: `stop` → write `BLOCKED.md` and go to S-INTEGRATE with route `leave-on-branch`.
+- Gate: G-LISTEN
+- Relevant decisions/claims: D-030, D-031, C-034, C-035, C-038
+- Lessons applied: L-20261203T101300Z-coarse-onset-metrics-hid-the-heard-cue, L-…-twelve-pairs-too-noisy-to-steer-iteration
+- Exclusive resources: none
+
+### S-INTEGRATE Pull request to main
+- Tier: T4
+- Profile: software
+- Depends on: S-MUTATE, S-LISTEN
+- Inputs: protocol 3.12; D-003, D-040
+- Actions: re-read `default_branch` (`gh api repos/qualitycoding/magnetic-exciter-guitar --jq .default_branch`); `git fetch origin main`; if `main` moved, merge it into `impl-$RUN` and re-run the full suite and T-META-001; remove from the pull-request branch the paths D-040 keeps off `main` (`git rm -r --cached research premortem .checkpoints lessons knowledge` on a branch `pr-$RUN` cut from `impl-$RUN`); `gh pr create --base main --head pr-$RUN --title "Magnetic exciter guitar/bass VST3 + Standalone" --body-file <description listing steps, gate records, deviations, review reports and links to gen-$RUN and impl-$RUN>`; wait for every required check.
+- Outputs: pull request URL in `EXECUTION_LOG.md`
+- Evidence produced: none
+- Done when: the pull request exists and every check on its head commit is green.
+- Checkpoint: `pr_url`
+- On failure: a failing check → fix on `impl-$RUN`, re-cut `pr-$RUN`; never force-push `main`.
+- Gate: none (route `pull-request`; the owner merges)
+- Relevant decisions/claims: D-003, D-040
+- Lessons applied: L-…-workflow-files-were-pushed-straight-to-main
+- Exclusive resources: none
+
+### S-RETRO Retrospective
+- Tier: T2 (fresh context; a T4 agent first collects the digest)
+- Profile: software
+- Depends on: S-INTEGRATE
+- Inputs: protocol 3.7.1 inputs (EXECUTION_LOG.md, DEVIATIONS.md, BLOCKED.md, TEST_CHALLENGE.md, GATE-*.md, CI history, research/PRIOR_KNOWLEDGE.md, lessons/, knowledge/)
+- Actions: answer questions 1–6 of protocol 3.7.1 (restated in HANDOFF.md) including the `Protocol performance` table; write lessons, knowledge items and source-register additions for every gap; run `python3 scripts/check_knowledge_schema.py`.
+- Outputs: `RETROSPECTIVE.md`, new `lessons/L-*.md`, `knowledge/K-*.md`
+- Evidence produced: none
+- Done when: every finding links to an `L-` or `K-` file and the schema check exits 0.
+- Checkpoint: `completed: [S-RETRO]`
+- On failure: fix the entries until the schema check passes.
+- Gate: none
+- Relevant decisions/claims: all
+- Lessons applied: all loaded
+- Exclusive resources: none
+
+### S-KNOW Lessons & knowledge push
+- Tier: T4
+- Profile: software
+- Depends on: S-RETRO
+- Inputs: `lessons/`, `knowledge/`, A-017
+- Actions: protocol 3.7.2 exactly (restated in HANDOFF.md): halt at G-003; on `push-to-proposed` copy `lessons/` to qualitycoding/Lessons and `knowledge/` to qualitycoding/knowledge in the Appendix C layout, regenerate each store's indexes with its `scripts/build_index.py`, push, verify with `ls-remote`; bundle fallback on failure.
+- Outputs: commits in the two stores, or bundles
+- Evidence produced: none
+- Done when: per protocol 3.7.2 item 4.
+- Checkpoint: `completed: [S-KNOW]`
+- On failure: bundle fallback.
+- Gate: G-003
+- Relevant decisions/claims: A-017
+- Lessons applied: L-…-wrong-knowledge-store
+- Exclusive resources: none

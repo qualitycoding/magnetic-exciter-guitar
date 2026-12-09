@@ -126,6 +126,8 @@ def modal_coeffs(length: float, mu: float, tension: float, ei: float, s0: float,
 def mode_weights(x: float, width: float, length: float, n: int) -> np.ndarray:
     """Aperture-averaged mode shape: sin(p pi x/L) * sinc(p w/(2L)), normalised sinc."""
     p = np.arange(1, n + 1)
+    if not (0.0 < x < length):
+        return np.zeros(n)   # point beyond the fret (or bridge): the sounding string is not there (D-017)
     return np.sin(p * math.pi * x / length) * np.sinc(p * width / (2 * length))
 
 
@@ -321,17 +323,20 @@ class Biquad3:
 class ExciterConfig:
     topology: str = "ebow"            # ebow | sustainer | poly | lorentz
     harmonic: bool = False            # Normal (False) or Harmonic (True)
-    x_center: float = 0.162           # m from bridge: sustainer/poly/lorentz driver (neck position, ~L/4 on guitar)
-    pos_frac: float = 0.30            # EBow centre as a fraction of the sounding length (follows the fret, D-0xx)
+    drive_frac: float = 0.25          # sustainer/poly/lorentz driver at 0.25 x scale from the bridge (0.162 m guitar)
+    sense_frac: float = 0.0618        # their sense (bridge pickup) at 0.0618 x scale (0.040 m guitar); D-017
+    pos_frac: float = 0.30            # EBow centre as a fraction of the OPEN scale length, fixed in space (D-017;
+                                      # R5 review: an EBow is held over the body near the neck pickup, not moved with the fret)
     coil_spacing: float = 0.018       # m, EBow sense-to-drive centre distance (drive nearer the bridge)
-    x_sense_sustainer: float = 0.040  # m, bridge pickup used as sustainer sense
     coil_width: float = 0.0093        # m, winding diameter (aperture)
     gap_drive: float = 0.003          # m, drive pole to string at rest
     gap_sense: float = 0.003
     r_min: float = 0.0005             # m, housing clearance
     force_eff: float = 0.02           # magnetic-circuit efficiency applied to the ideal-core K_mag (D-0xx);
                                       # the engine scales it by string mass relative to D3 guitar (mass_comp)
-    mass_comp: float = 1.0            # exponent: force scaled by (mu / mu_ref)^mass_comp (0 = none)
+    mass_comp: float = 0.5            # exponent: force scaled by (mu / mu_ref)^mass_comp (D-014: 0.5 keeps the research
+                                      # document's slower bass bloom while every string sustains; 1 removes the lag,
+                                      # 0 leaves bass strings silent - /tmp sweep recorded in research/spikes/10-mass)
     sense_lp_hz: float = 2000.0       # Hz, sense-coil inductive roll-off (EBow ~600 ohm / 47 mH)
     sense_gain: float = 1.0           # V s/m, sense EMF per string velocity at rest
     hp_hz: float = 20.0               # Hz, feedback high-pass
@@ -348,7 +353,8 @@ class ExciterConfig:
     i_sat: float = 0.6                # A
     turns: int = 300
     pole_area: float = math.pi * 0.00465 ** 2
-    lorentz_k: float = 0.02           # N/A
+    lorentz_trim_exp: float = 1.0     # Lorentz per-string current trim exponent (engineering choice, D-014)
+    lorentz_k: float = 0.0025         # N/A (spike 09: 0.02 gave 2.8 mm and +10 cents; D-014)
     noise_v: float = 1e-7             # V rms, sense-coil noise floor (self-start)
     ramp_s: float = 0.03              # s, engage/disengage ramp
 
@@ -376,8 +382,6 @@ class PickupConfig:
     r_load: float = 1 / (1 / 250e3 + 1 / 1e6)
     r_tone: float = 250e3             # tone pot fully open; 0 = fully down
     c_tone: float = 22e-9
-    leak_m0: float = 0.0              # V s/A coupling at coincidence (0 disables)
-    leak_sigma: float = 0.02
 
 
 @dataclass
@@ -410,20 +414,21 @@ class StringState:
                                self.cfg.fs, self.cfg.f_cut)
         n = len(self.co.omega)
         old = getattr(self, "q", None)
+        old_m1 = getattr(self, "qm1", None)
         self.q = np.zeros((2, n))
         self.qm1 = np.zeros((2, n))
         if old is not None:
             m = min(n, old.shape[1])
             self.q[:, :m] = old[:, :m]
-            self.qm1[:, :m] = self.qm1_old[:, :m] if hasattr(self, "qm1_old") else 0.0
+            self.qm1[:, :m] = old_m1[:, :m]   # keep the previous sample too, so velocity is continuous
         self.f0 = f0
         self.fscale = 2.0 / (self.spec.mu * self.length)
         ex, pu = self.cfg.exciter, self.cfg.pickup
         if ex.topology == "ebow":
-            xc = ex.pos_frac * self.length
+            xc = ex.pos_frac * self.scale
             xa, xs = xc - ex.coil_spacing / 2, xc + ex.coil_spacing / 2
         else:
-            xa, xs = ex.x_center, ex.x_sense_sustainer
+            xa, xs = ex.drive_frac * self.scale, ex.sense_frac * self.scale
         self.wa = mode_weights(xa, ex.coil_width, self.length, n)
         self.ws = mode_weights(xs, ex.coil_width, self.length, n)
         self.wp = mode_weights(pu.x, pu.width, self.length, n)
@@ -495,7 +500,9 @@ def simulate_single(cfg: EngineConfig, string_index: int, fret: float, seconds: 
         ia = coil(va)
         uz_a, _ = st.displacement(st.wa)
         if ex.topology == "lorentz":
-            f = ex.lorentz_k * (st.spec.mu / 2.263e-3) ** ex.mass_comp * ia
+            # Lorentz: force B l i does not depend on string mass; the per-string amplifier's current is trimmed by
+            # (mu/mu_ref)^mass_comp, as a per-channel gain trim would be set (D-014)
+            f = ex.lorentz_k * (st.spec.mu / 2.263e-3) ** ex.lorentz_trim_exp * ia
         else:
             ie = ex.i_sat * math.tanh((env * ex.i_off + ia) / ex.i_sat)
             r = max(ex.gap_drive - uz_a, ex.r_min)
@@ -527,3 +534,74 @@ def dominant_partial(emf: np.ndarray, fs: float, f0: float, tail_s: float = 0.25
         if e > best_e:
             best, best_e = p, e
     return best, 10 * math.log10(best_e / total + 1e-300), np.array(levels) / total
+
+
+def pluck_modes(st: "StringState", x_pluck: float, amp: float) -> np.ndarray:
+    """Modal amplitudes of a triangular initial displacement (peak amp at x_pluck from the bridge)."""
+    L = st.length
+    p = np.arange(1, len(st.co.omega) + 1)
+    a = x_pluck / L
+    return 2 * amp * np.sin(p * math.pi * a) / ((p * math.pi) ** 2 * a * (1 - a))
+
+
+def simulate_mono_capture(cfg: EngineConfig, notes: list[tuple[int, float]], seconds: float, pluck_mm: float = 0.0):
+    """Sustainer with one shared amplifier and drive coil over all strings (research document s.2, mono capture).
+
+    notes: (string_index, fret) in playing order; the assisted filter tracks the LAST note (D-0xx).
+    Sense: each string's bridge-pickup EMF is summed before the shared saturator. Returns per-string pickup EMF.
+    """
+    scale, specs = INSTRUMENTS[cfg.instrument]
+    ex = cfg.exciter
+    fs = cfg.fs
+    sts = []
+    for si, fret in notes:
+        st = StringState(cfg, specs[si], scale)
+        st.set_fret(fret)
+        if pluck_mm > 0:
+            q0 = pluck_modes(st, 0.1 * st.length, pluck_mm * 1e-3)
+            st.q[0] = q0
+            st.qm1[0] = q0
+        sts.append(st)
+    last = sts[-1]
+    hp = OnePoleHP(ex.hp_hz, fs)
+    if ex.mode == "raw":
+        filt = OnePoleAP(ex.ap_hz, fs)
+        pol = -1.0 if ex.harmonic else 1.0
+    else:
+        tp, pol = choose_partial(ex.mode, last.ws, last.wa)
+        f_t = last.co.omega[tp - 1] / (2 * math.pi)
+        fc = compensated_centre(f_t, ex.bp_q, 0.5 * loop_lag_rad(f_t, ex))
+        b1, b2 = BandPass(fc, ex.bp_q, fs), BandPass(fc, ex.bp_q, fs)
+        filt = lambda v: b2(b1(v))
+    sat = Adaa1Tanh()
+    coil = RLCoil(ex.coil_l, ex.coil_r, fs)
+    lp_c = math.exp(-2 * math.pi * min(ex.sense_lp_hz, 0.45 * fs) / fs)
+    lp_y = 0.0
+    rng = np.random.default_rng(cfg.seed)
+    n_samp = int(seconds * fs)
+    noise = rng.standard_normal(n_samp) * ex.noise_v
+    dps = float(novak_dpsi(ex.gap_sense, cfg.pickup.leq, cfg.pickup.req))
+    prev_s = [None] * len(sts)
+    prev_p = [None] * len(sts)
+    out = np.zeros((len(sts), n_samp))
+    ramp_n = max(1, int(ex.ramp_s * fs))
+    for n in range(n_samp):
+        env = min(1.0, n / ramp_n)
+        vs = 0.0
+        for j, st in enumerate(sts):
+            uz, _ = st.displacement(st.ws)
+            ph = ex.sense_gain * float(novak_psi(ex.gap_sense - uz, cfg.pickup.leq, cfg.pickup.req)) / (-dps)
+            vs += 0.0 if prev_s[j] is None else (ph - prev_s[j]) * fs
+            prev_s[j] = ph
+        lp_y = (1 - lp_c) * (vs + noise[n]) + lp_c * lp_y
+        v = filt(hp(lp_y))
+        va = ex.v_rail * sat(env * pol * ex.drive_gain * v / ex.v_rail)
+        ia = coil(va)
+        for j, st in enumerate(sts):
+            uz_a, _ = st.displacement(st.wa)
+            ie = ex.i_sat * math.tanh((env * ex.i_off + ia) / ex.i_sat)
+            r = max(ex.gap_drive - uz_a, ex.r_min)
+            st.step(ex.k_mag_for(st.spec.mu) * ie * ie / (r * r), st.wa)
+            uzp, _ = st.displacement(st.wp)
+            out[j, n] = uzp
+    return out, [st.f0 for st in sts]

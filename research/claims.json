@@ -1,0 +1,1255 @@
+[
+ {
+  "id": "C-001",
+  "claim": "JUCE tag 9.0.6 exists at commit 654bdbc7a9db0dae90849b44abe91f339e9f0768 and is the newest tag (after 9.0.3, 9.0.4, 9.0.5).",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/juce-framework/JUCE",
+    "doi": "",
+    "title": "JUCE repository tags (git ls-remote)",
+    "version": "9.0.6",
+    "locator": "refs/tags/9.0.6",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "research/spikes/05-juce-sandbox",
+    "doi": "",
+    "title": "Planning spike 05-juce-sandbox",
+    "version": "",
+    "locator": "output.txt: clone of tag 9.0.6, rev-parse",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-001",
+   "plan/ENVIRONMENT.md"
+  ]
+ },
+ {
+  "id": "C-002",
+  "claim": "JUCE 9.0.6 changes relative to 9.0.3 that touch this plug-in: none required; 9.0.5 limits ValueTree/var/JSON nesting to 256 levels; 9.0.6 changes MessageBoxOptions::makeOptionsYesNo only.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/juce-framework/JUCE/blob/9.0.6/BREAKING_CHANGES.md",
+    "doi": "",
+    "title": "JUCE BREAKING_CHANGES.md",
+    "version": "9.0.6",
+    "locator": "sections 'Version 9.0.6', 'Version 9.0.5'",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "knowledge/juce/K-* (9.0.3 items)",
+    "doi": "",
+    "title": "Knowledge store items on JUCE 9.0.3",
+    "version": "9.0.3",
+    "locator": "juce-headless-testing, juce",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-001",
+   "T-STATE-*"
+  ]
+ },
+ {
+  "id": "C-003",
+  "claim": "Catch2 tag v3.16.1 exists (tag object 5010924c, commit 08092139210881f01a34e60c5f2fd6afa0ea4024).",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/catchorg/Catch2",
+    "doi": "",
+    "title": "Catch2 tags (git ls-remote)",
+    "version": "v3.16.1",
+    "locator": "refs/tags/v3.16.1^{}",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "research/spikes/06-red",
+    "doi": "",
+    "title": "Planning spike 06-red",
+    "version": "",
+    "locator": "Catch2 fetched and built for red verification",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-001",
+   "plan/ENVIRONMENT.md"
+  ]
+ },
+ {
+  "id": "C-004",
+  "claim": "pluginval v1.0.4 is the newest stable release (tag commit ed19c2c16b57a6d94db391bea3ef4a80b769d5bf); 2.x are betas; its CLI takes --strictness-level 1..10, --timeout-ms, --validate <path>; exit 0 alone does not prove coverage.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/Tracktion/pluginval",
+    "doi": "",
+    "title": "pluginval tags (git ls-remote)",
+    "version": "v1.0.4",
+    "locator": "refs/tags/v1.0.4^{}",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "knowledge/pluginval",
+    "doi": "",
+    "title": "Knowledge store items on pluginval v1.0.4",
+    "version": "v1.0.4",
+    "locator": "12 items, verified",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-PLUG-001",
+   "S-CI"
+  ]
+ },
+ {
+  "id": "C-005",
+  "claim": "GitHub-hosted labels exist for the five targets: ubuntu-24.04 (x64), ubuntu-24.04-arm (arm64), windows-2022 (x64, Visual Studio 2022), macos-15 (arm64), macos-15-intel (x64).",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+    "doi": "",
+    "title": "Supported runners and hardware resources",
+    "version": "",
+    "locator": "standard runner table",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "https://raw.githubusercontent.com/actions/runner-images/main/README.md",
+    "doi": "",
+    "title": "actions/runner-images README",
+    "version": "",
+    "locator": "Available Images table",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "plan/ENVIRONMENT.md",
+   "3.9"
+  ]
+ },
+ {
+  "id": "C-006",
+  "claim": "windows-2025 (and windows-latest) now carry Visual Studio 2026; Visual Studio 2022 requires the windows-2022 label.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.blog/changelog/2026-05-14-github-actions-upcoming-image-migrations",
+    "doi": "",
+    "title": "GitHub Actions: Upcoming image migrations",
+    "version": "",
+    "locator": "Windows 2025 Visual Studio 2026 image migration",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "knowledge/github-actions-pins",
+    "doi": "",
+    "title": "Knowledge item (runner-images README 2026-10-07)",
+    "version": "",
+    "locator": "windows-2025 maps to VS2026",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-005"
+  ]
+ },
+ {
+  "id": "C-007",
+  "claim": "Action tags exist: actions/checkout v7.0.1 (3d3c42e5), actions/upload-artifact v7.0.2 (cf430e03), actions/cache v6.1.0 (55cc8345).",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/actions/checkout",
+    "doi": "",
+    "title": "git ls-remote tags",
+    "version": "",
+    "locator": "refs/tags/v7.0.1",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "knowledge/github-actions-pins",
+    "doi": "",
+    "title": "Knowledge items with the same commits",
+    "version": "",
+    "locator": "",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "plan/ENVIRONMENT.md"
+  ]
+ },
+ {
+  "id": "C-008",
+  "claim": "Mull 0.39.1 (2026-11-19) is the newest release; Ubuntu 24.04 is supported with LLVM 16-20; runner binary is mull-runner (unversioned since 0.36.0); compiler plugin package mull-<LLVM major>; Cloudsmith bandwidth exhausted so GitHub release packages are the install route.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/mull-project/mull/blob/0.39.1/CHANGELOG.md",
+    "doi": "",
+    "title": "Mull CHANGELOG at tag 0.39.1",
+    "version": "0.39.1",
+    "locator": "[0.39.1], [0.38.0], [0.37.0]",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "https://github.com/mull-project/mull/blob/0.39.1/docs/Installation.rst",
+    "doi": "",
+    "title": "Mull Installation.rst at tag 0.39.1",
+    "version": "0.39.1",
+    "locator": "Install on Linux",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [
+   "https://github.com/mull-project/mull/releases (WebFetch summary listed 0.34.1 as newest; rejected: contradicted by the tag list and CHANGELOG at the tag)"
+  ],
+  "informs": [
+   "S-MUTATE",
+   "plan/ENVIRONMENT.md"
+  ]
+ },
+ {
+  "id": "C-009",
+  "claim": "Mull scores are computed from the SQLite report; mull-runner 0.39.1 also has --mutation-score-threshold (default 100), which the plan sets to 0 so the report-based gate decides; mull-runner reruns the whole test binary per mutant.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "skills/mutation-testing-in-ci/SKILL.md",
+    "doi": "",
+    "title": "qualitycoding/skills mutation-testing-in-ci",
+    "version": "",
+    "locator": "s.3, s.7",
+    "accessed": "2026-12-05",
+    "tier": 2
+   },
+   {
+    "url": "knowledge/mull",
+    "doi": "",
+    "title": "Knowledge items on mull report schema",
+    "version": "",
+    "locator": "",
+    "accessed": "2026-12-05",
+    "tier": 2
+   },
+   {
+    "url": "research/rounds/round-2-adversarial.md",
+    "doi": "",
+    "title": "R5 review of Mull CLI docs at 0.39.1",
+    "version": "",
+    "locator": "C-009",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "S-MUTATE"
+  ]
+ },
+ {
+  "id": "C-010",
+  "claim": "Reluctance force with bias: second-harmonic to fundamental force ratio is I_sig/(4 I_off).",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #1; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-011",
+  "claim": "Trapezoidal RL coil recurrence matches the analytic (prewarped) steady-state response.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #2; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-012",
+  "claim": "The impulse-invariant modal update reproduces the continuous impulse response of a damped oscillator.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #3; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-013",
+  "claim": "Kirchhoff-Carrier modal force is -(EA/(4 mu)) lambda_p q_p sum_m lambda_m q_m^2.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #4; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-014",
+  "claim": "A force spread uniformly over pole width w projects onto mode p with sin(p pi x_a/L) sinc(p w/(2L)).",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #5; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-015",
+  "claim": "omega_p = 2 pi p f0 sqrt(1 + B p^2) with B = pi^2 EI/(T L^2).",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #6; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-016",
+  "claim": "sigma0, sigma1 from two T60 values reproduce both decay times; sigma1 >= 0 whenever T60_low > T60_high; sigma0 >= 0 only when T60_high >= T60_low/h^2 (otherwise negative, while every gamma_p stays positive).",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #7; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [
+   "research/rounds/round-2-adversarial.md (original 'non-negative' wording falsified at E4 fret 19)"
+  ],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-017",
+  "claim": "The Novak flux derivative closed form matches the derivative of the Novak shape.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #8; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-018",
+  "claim": "The passive pickup network H_elec(s) equals the document's third-order rational form with coefficients a0..a3.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #9; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-019",
+  "claim": "Tone-down example (4.08 H, 9.7 kohm, 22 nF) gives about 531 Hz and Q 1.40.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #10; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-020",
+  "claim": "ln cosh in the stable form |x| + log1p(e^-2|x|) - ln 2 is the antiderivative of tanh and the hard-clip antiderivative is correct.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #11; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-021",
+  "claim": "Lengthening 34 in to 37 in at fixed pitch lowers B by 28.7 %.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #12; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-022",
+  "claim": "Small-signal loop: gamma_eff = gamma - K/(mu L) Phi_s Phi_a Re H and omega_eff^2 = omega^2 + 2 K omega/(mu L) Phi_s Phi_a Im H.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1-s.5"
+   },
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "check_equations.py #13; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-ORACLE"
+  ]
+ },
+ {
+  "id": "C-023",
+  "claim": "(reserved, unused)",
+  "kind": "numerical",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "research/spikes/01-equations",
+    "doi": "",
+    "title": "Planning spike 01-equations",
+    "version": "",
+    "locator": "",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": []
+ },
+ {
+  "id": "C-024",
+  "claim": "The research document's string table is internally consistent: f0 within 0.1 %, B and 12th-fret B = 4B within 2 %, plain-string EI and mu within 2 %/5 % of steel values.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.1 table"
+   },
+   {
+    "url": "research/spikes/02-string-table",
+    "doi": "",
+    "title": "Planning spike 02-string-table",
+    "version": "",
+    "locator": "check_table.py; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-011",
+   "T-STRING-*"
+  ]
+ },
+ {
+  "id": "C-025",
+  "claim": "Novak et al. (DAFx-18) eq. (6) is the cylindrical-magnet field with square roots replaced by cube roots: A[(z+L_eq)/cbrt(r_eq^2+(z+L_eq)^2) - z/cbrt(r_eq^2+z^2)]; fitted (A, L_eq, r_eq): SSL-5 21.51e3, 12.98 mm, 2.77 mm; SH-2N 40.67e3, 9.86 mm, 1.34 mm; STHR-1B 47.46e3, 13.11 mm, 1.88 mm.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://www.dafx.de/paper-archive/2018/papers/DAFx2018_paper_39.pdf",
+    "doi": "",
+    "title": "Novak et al., Experimental study of guitar pickup nonlinearity, DAFx-18",
+    "version": "",
+    "locator": "eq. (6), (9), parameter table",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "https://re.public.polimi.it/bitstream/11311/1236166/1/Virtualization_of_Guitar_Pickups_through_Circuit_Inversion.pdf",
+    "doi": "",
+    "title": "Virtualization of Guitar Pickups through Circuit Inversion (Politecnico di Milano)",
+    "version": "",
+    "locator": "s.II.A, equivalent magnet r_m, l_m",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-016",
+   "T-PICKUP-*"
+  ]
+ },
+ {
+  "id": "C-026",
+  "claim": "With the document's fixed feedback loop (HP 20 Hz, AP 5 Hz, polarity flip for Harmonic), Normal and Harmonic do not lock to a predictable partial across fingerings; which partial wins depends on the exciter position (R5: with the EBow fixed in space the raw loop locks Normal to the fundamental on several fretted notes and gives harmonics near the nut, as the EBow guide describes).",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/03-regime",
+    "doi": "",
+    "title": "Planning spike 03-regime",
+    "version": "",
+    "locator": "quick.py runs logged in research/rounds/round-1.md",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "research/rounds/round-2-adversarial.md",
+    "doi": "",
+    "title": "R5 runs at fixed positions",
+    "version": "",
+    "locator": "(e), C-026",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-013"
+  ]
+ },
+ {
+  "id": "C-027",
+  "claim": "With the EBow fixed at 0.30 of the open scale, a note-tracking, phase-compensated cascade of two band-passes (Q 2) locks Normal to partial 1 and Harmonic to the chosen partial (2, or 3 when |c2| < 0.3 |c3|) for every one of 276 simulated (topology, instrument, string, fret, mode) cases, each with growth >= 20 dB and 70 % bloom within 2.0 s.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/03-regime",
+    "doi": "",
+    "title": "Planning spike 03-regime",
+    "version": "",
+    "locator": "matrix.py; matrix-*.jsonl; summary in output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-013",
+   "T-REGIME-001"
+  ]
+ },
+ {
+  "id": "C-028",
+  "claim": "The ideal-core reluctance constant mu0 N^2 A/4 drives strings far past a 3 mm gap; an efficiency of 0.02 (with mass exponent 0.5) gives sub-millimetre amplitudes and guitar EBow 70 % bloom of 1.2-1.7 s. The efficiency is a calibration with no published source.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/03-regime",
+    "doi": "",
+    "title": "Planning spike 03-regime",
+    "version": "",
+    "locator": "quick.py and matrix",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "inferred",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-014"
+  ]
+ },
+ {
+  "id": "C-029",
+  "claim": "Scaling the drive force by (mu/mu_D3)^0.5 keeps the research document's slower bass bloom (B0 1.64 s against about 1.1 s on guitar) while every string sustains; exponent 1 removes the lag and exponent 0 leaves bass strings silent at this efficiency.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/10-mass",
+    "doi": "",
+    "title": "Planning spike 10",
+    "version": "",
+    "locator": "sweep.py; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "owner research document",
+    "version": "",
+    "locator": "s.1 last paragraph",
+    "accessed": "2026-12-05",
+    "tier": 3
+   }
+  ],
+  "confidence": "inferred",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-014"
+  ]
+ },
+ {
+  "id": "C-030",
+  "claim": "With real coefficients, complex-float state, flush-to-zero and g++ 13 -O3, the string core alone for six guitar strings (332 modes) uses 0.17-0.27 of one 2.1 GHz Xeon core at 96 kHz internal (two runs, noisy); bass5 0.27-0.36; at 192 kHz internal 0.39-0.56 for guitar. The 25 % whole-engine target (A-009) is therefore at risk on a comparable core.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/04-perf",
+    "doi": "",
+    "title": "Planning spike 04b",
+    "version": "",
+    "locator": "bench2.cpp; output2.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [
+   "research/rounds/round-2-adversarial.md: bench.cpp timed NaN arithmetic"
+  ],
+  "informs": [
+   "T-PERF-001",
+   "D-012"
+  ]
+ },
+ {
+  "id": "C-031",
+  "claim": "JUCE's AudioProcessorValueTreeState lives in juce_audio_processors, which depends on juce_gui_extra; the headless module holds AudioProcessor only.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/juce-framework/JUCE/tree/9.0.6/modules",
+    "doi": "",
+    "title": "JUCE 9.0.6 module headers",
+    "version": "9.0.6",
+    "locator": "juce_audio_processors.h:54, juce_audio_processors_headless.h:54",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "research/spikes/05-juce-sandbox",
+    "doi": "",
+    "title": "Planning spike 05-juce-sandbox",
+    "version": "",
+    "locator": "output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-020"
+  ]
+ },
+ {
+  "id": "C-032",
+  "claim": "JUCE 9.0.5+ ValueTree::readFromStream/readFromData return an invalid tree for nesting deeper than 256 levels.",
+  "kind": "software",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://github.com/juce-framework/JUCE/blob/9.0.6/BREAKING_CHANGES.md",
+    "doi": "",
+    "title": "JUCE BREAKING_CHANGES.md",
+    "version": "9.0.6",
+    "locator": "Version 9.0.5",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "knowledge/juce",
+    "doi": "",
+    "title": "knowledge store",
+    "version": "",
+    "locator": "",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-STATE-002"
+  ]
+ },
+ {
+  "id": "C-033",
+  "claim": "In mono capture with a plucked chord, after 6 s the tracked string is 32 dB (guitar) and 27 dB (bass) above its free decay and about 22 dB above the other guitar strings, which decay almost freely; at 2.5 s the margin over the others is only 5-10 dB.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/03b-mono",
+    "doi": "",
+    "title": "Planning spike 03b-mono",
+    "version": "",
+    "locator": "mono.py; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "T-MONO-001",
+   "D-013"
+  ]
+ },
+ {
+  "id": "C-034",
+  "claim": "The EBow Plus has two modes: standard favours the fundamental, harmonic makes the string vibrate with rich upper harmonics.",
+  "kind": "policy",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "https://www.ebow.com/EBowPlayersGuide.pdf",
+    "doi": "",
+    "title": "EBow Player's Guide (Heet Sound)",
+    "version": "",
+    "locator": "Switch Positions",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/EBow",
+    "doi": "",
+    "title": "Wikipedia: EBow",
+    "version": "",
+    "locator": "EBow Plus paragraph",
+    "accessed": "2026-12-05",
+    "tier": 3
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-013",
+   "S-LISTEN questions"
+  ]
+ },
+ {
+  "id": "C-035",
+  "claim": "EBow harmonic mode sounds about an octave above the fundamental.",
+  "kind": "policy",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/EBow",
+    "doi": "",
+    "title": "Wikipedia: EBow (citing Gill 2023)",
+    "version": "",
+    "locator": "EBow Plus paragraph",
+    "accessed": "2026-12-05",
+    "tier": 3
+   },
+   {
+    "url": "https://www.thomann.de/be/ebow_ebow.htm",
+    "doi": "",
+    "title": "Thomann EBow Plus product page",
+    "version": "",
+    "locator": "feature text",
+    "accessed": "2026-12-05",
+    "tier": 3
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-013"
+  ]
+ },
+ {
+  "id": "C-036",
+  "claim": "Default decay times T60 8 s (fundamental) and 1 s at 2 kHz are engineering estimates for a solid-body electric guitar string; they only set the free decay after an exciter releases.",
+  "kind": "numerical",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "https://www.lam.jussieu.fr/Membres/LeCarrou/Articles/A8_Pate_PredictingDecayTime.pdf",
+    "doi": "",
+    "title": "Pate, Le Carrou, Fabre: Predicting the decay time of solid body electric guitar tones",
+    "version": "",
+    "locator": "abstract (decay depends on intrinsic damping and neck conductance)",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "inferred",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-015"
+  ]
+ },
+ {
+  "id": "C-037",
+  "claim": "A community teardown lists an EBow output coil of 16-32 ohm and 2-3 mH and a sense coil of about 600 ohm and 45-50 mH; independent analysis suggests inductance may be 10-100 mH.",
+  "kind": "software",
+  "load_bearing": false,
+  "sources": [
+   {
+    "url": "docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf",
+    "doi": "",
+    "title": "Mathematical Blueprint for a Magnetic-Exciter Electric Guitar and Bass VST (owner-supplied research document)",
+    "version": "sha256 ca3a39c3...56f2",
+    "accessed": "2026-12-05",
+    "tier": 3,
+    "locator": "s.2 Actuator Coil Inductance"
+   }
+  ],
+  "confidence": "single-source",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-014 defaults exposed as parameters"
+  ]
+ },
+ {
+  "id": "C-038",
+  "claim": "Redistributable EBow recordings with a named author, a read licence and a dry single note of known pitch are scarce: the searches found one CC0 Freesound clip with delay and reverb, a 2007 pack tagged 'processed' with no licence shown, and Pixabay re-hosts naming no creator.",
+  "kind": "policy",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://freesound.org/people/smallclone/sounds/655519/",
+    "doi": "",
+    "title": "Freesound: Ebow reverb Fender telecaster.wav (smallclone)",
+    "version": "",
+    "locator": "page",
+    "accessed": "2026-12-05",
+    "tier": 2
+   },
+   {
+    "url": "https://freesound.org/people/ERH/packs/2113/",
+    "doi": "",
+    "title": "Freesound pack: ebow guitar (ERH)",
+    "version": "",
+    "locator": "page",
+    "accessed": "2026-12-05",
+    "tier": 2
+   },
+   {
+    "url": "https://pixabay.com/sound-effects/search/ebow/",
+    "doi": "",
+    "title": "Pixabay: ebow sound effects",
+    "version": "",
+    "locator": "search page",
+    "accessed": "2026-12-05",
+    "tier": 4
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-030",
+   "S-LISTEN"
+  ]
+ },
+ {
+  "id": "C-039",
+  "claim": "In float32 the two-term impulse-invariant recursion detunes B0 by -6.1 cents at 96 kHz and -6.9 cents at 192 kHz; the complex-rotation form errs by about 0.0001 cent with decay error under 1.2 % up to 384 kHz.",
+  "kind": "numerical",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "research/spikes/08-precision",
+    "doi": "",
+    "title": "Planning spike 08",
+    "version": "",
+    "locator": "precision.cpp; output.txt",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "research/rounds/round-2-adversarial.md",
+    "doi": "",
+    "title": "R5 independent float32 measurement of the two-term form",
+    "version": "",
+    "locator": "item 7",
+    "accessed": "2026-12-05",
+    "tier": 2
+   }
+  ],
+  "confidence": "verified",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-012",
+   "T-CORE-020"
+  ]
+ },
+ {
+  "id": "C-040",
+  "claim": "JUCE 9.0.6 is dual-licensed AGPLv3 or the JUCE 9 EULA; the VST3 SDK bundled with JUCE 9 is MIT-licensed since VST3 SDK 3.8.",
+  "kind": "policy",
+  "load_bearing": true,
+  "sources": [
+   {
+    "url": "https://raw.githubusercontent.com/juce-framework/JUCE/9.0.6/LICENSE.md",
+    "doi": "",
+    "title": "JUCE LICENSE.md at 9.0.6",
+    "version": "",
+    "locator": "whole file",
+    "accessed": "2026-12-05",
+    "tier": 1
+   },
+   {
+    "url": "https://steinbergmedia.github.io/vst3_dev_portal/pages/VST+3+Licensing/VST3+License",
+    "doi": "",
+    "title": "Steinberg VST 3 licensing",
+    "version": "",
+    "locator": "page",
+    "accessed": "2026-12-05",
+    "tier": 1
+   }
+  ],
+  "confidence": "corroborated",
+  "evidence_class": "n/a",
+  "contradicted_by": [],
+  "informs": [
+   "D-004"
+  ]
+ }
+]

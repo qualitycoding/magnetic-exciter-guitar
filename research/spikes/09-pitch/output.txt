@@ -1,0 +1,7 @@
+{"inst": "guitar6", "string": 0, "fret": 0, "mode": "normal", "topo": "ebow", "p": 1, "f_modal": 82.41664264902766, "f_measured": 82.44730457841219, "cents": 0.6439610074284219}
+{"inst": "guitar6", "string": 3, "fret": 5, "mode": "normal", "topo": "ebow", "p": 1, "f_modal": 261.65488094508817, "f_measured": 261.6708584682016, "cents": 0.10571172009722242}
+{"inst": "guitar6", "string": 5, "fret": 12, "mode": "harmonic", "topo": "ebow", "p": 2, "f_modal": 1318.6653746405957, "f_measured": 1318.6566308878678, "cents": -0.011479434371312724}
+{"inst": "bass5", "string": 0, "fret": 0, "mode": "normal", "topo": "ebow", "p": 1, "f_modal": 30.875497738771013, "f_measured": 30.997824383516708, "cents": 6.845481094381892}
+{"inst": "bass5", "string": 4, "fret": 7, "mode": "harmonic", "topo": "poly", "p": 2, "f_modal": 293.70322149381275, "f_measured": 293.71244787550376, "cents": 0.05438406555155863}
+{"inst": "guitar6", "string": 2, "fret": 3, "mode": "normal", "topo": "lorentz", "p": 1, "f_modal": 174.61819921777715, "f_measured": 174.65082372905783, "cents": 0.3234221257355409}
+{"inst": "bass5", "string": 1, "fret": 5, "mode": "harmonic", "topo": "lorentz", "p": 2, "f_modal": 110.07384361463363, "f_measured": 110.20648670823856, "cents": 2.084945736557904}

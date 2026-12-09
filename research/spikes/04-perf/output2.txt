@@ -1,0 +1,13 @@
+fs_int=96000 guitar6  modes= 332 realtime_fraction=0.2697 finite=1
+fs_int=96000 bass4    modes= 437 realtime_fraction=0.3214 finite=1
+fs_int=96000 bass5    modes= 562 realtime_fraction=0.2699 finite=1
+fs_int=192000 guitar6  modes= 332 realtime_fraction=0.3941 finite=1
+fs_int=192000 bass4    modes= 437 realtime_fraction=0.6140 finite=1
+fs_int=192000 bass5    modes= 562 realtime_fraction=0.7549 finite=1
+fs_int=96000 guitar6  modes= 332 realtime_fraction=0.1663 finite=1
+fs_int=96000 bass4    modes= 437 realtime_fraction=0.2165 finite=1
+fs_int=96000 bass5    modes= 562 realtime_fraction=0.3566 finite=1
+fs_int=192000 guitar6  modes= 332 realtime_fraction=0.5566 finite=1
+fs_int=192000 bass4    modes= 437 realtime_fraction=0.6861 finite=1
+fs_int=192000 bass5    modes= 562 realtime_fraction=0.5546 finite=1
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
