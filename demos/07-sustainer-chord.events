@@ -1,0 +1,9 @@
+# Sustainer, chord built one note at a time
+0.000 param topology 1
+0.000 param pluck 1
+0.500 on 45 0.9
+0.900 on 52 0.9
+1.300 on 57 0.9
+1.700 on 60 0.9
+2.100 on 64 0.9
+14.000 end

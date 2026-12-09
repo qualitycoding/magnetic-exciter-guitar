@@ -1,0 +1,97 @@
+# same phrase on every topology, Normal then Harmonic; mod-wheel sweep in Harmonic
+0.500 param mode 0
+0.500 param topology 0
+0.550 string 2 0 0.8
+1.350 string 2 12 0.8
+2.150 param mode 0
+2.150 param topology 1
+2.200 string 2 0 0.8
+3.000 string 2 12 0.8
+3.800 param mode 0
+3.800 param topology 2
+3.850 string 2 0 0.8
+4.650 string 2 12 0.8
+5.450 param mode 0
+5.450 param topology 3
+5.500 string 2 0 0.8
+6.300 string 2 12 0.8
+7.100 param mode 1
+7.100 param topology 0
+7.150 string 2 0 0.8
+7.950 string 2 12 0.8
+8.750 param mode 1
+8.750 param topology 1
+8.800 string 2 0 0.8
+9.600 string 2 12 0.8
+10.400 param mode 1
+10.400 param topology 2
+10.450 string 2 0 0.8
+11.250 string 2 12 0.8
+12.050 param mode 1
+12.050 param topology 3
+12.100 string 2 0 0.8
+12.900 string 2 12 0.8
+13.700 param topology 0
+13.700 param mode 1
+13.750 string 2 0 0.9
+14.250 wheel 0.000
+14.320 wheel 0.017
+14.390 wheel 0.034
+14.460 wheel 0.051
+14.530 wheel 0.068
+14.600 wheel 0.085
+14.670 wheel 0.102
+14.740 wheel 0.119
+14.810 wheel 0.136
+14.880 wheel 0.153
+14.950 wheel 0.169
+15.020 wheel 0.186
+15.090 wheel 0.203
+15.160 wheel 0.220
+15.230 wheel 0.237
+15.300 wheel 0.254
+15.370 wheel 0.271
+15.440 wheel 0.288
+15.510 wheel 0.305
+15.580 wheel 0.322
+15.650 wheel 0.339
+15.720 wheel 0.356
+15.790 wheel 0.373
+15.860 wheel 0.390
+15.930 wheel 0.407
+16.000 wheel 0.424
+16.070 wheel 0.441
+16.140 wheel 0.458
+16.210 wheel 0.475
+16.280 wheel 0.492
+16.350 wheel 0.508
+16.420 wheel 0.525
+16.490 wheel 0.542
+16.560 wheel 0.559
+16.630 wheel 0.576
+16.700 wheel 0.593
+16.770 wheel 0.610
+16.840 wheel 0.627
+16.910 wheel 0.644
+16.980 wheel 0.661
+17.050 wheel 0.678
+17.120 wheel 0.695
+17.190 wheel 0.712
+17.260 wheel 0.729
+17.330 wheel 0.746
+17.400 wheel 0.763
+17.470 wheel 0.780
+17.540 wheel 0.797
+17.610 wheel 0.814
+17.680 wheel 0.831
+17.750 wheel 0.847
+17.820 wheel 0.864
+17.890 wheel 0.881
+17.960 wheel 0.898
+18.030 wheel 0.915
+18.100 wheel 0.932
+18.170 wheel 0.949
+18.240 wheel 0.966
+18.310 wheel 0.983
+18.380 wheel 1.000
+18.750 end
