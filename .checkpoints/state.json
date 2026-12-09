@@ -93,5 +93,10 @@
   "Lorentz field": "across the string (confirmed)",
   "D-014 calibrations": "tune by ear at G-LISTEN",
   "D-044": "CC0 references confirmed"
+ },
+ "extra_review": {
+  "coldread_6": "FAIL, 12 items fixed in text, not re-reviewed",
+  "assumption_audit_4": "FAIL, 6 items fixed in text, not re-reviewed",
+  "authorised_by": "owner 2026-12-09"
  }
 }

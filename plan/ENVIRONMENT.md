@@ -278,8 +278,13 @@ jobs:
           else
             git checkout -q --orphan evidence/G-LISTEN
           fi
-          cp ../out/*.wav . && sha256sum *.wav > SHA256SUMS
-          printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s; each demo'"'"'s settings are in that events file. No reference recordings (plan D-030).\n\nFiles:\n' "$GITHUB_SHA" > README.md && ls *.wav | sed 's/^/- /' >> README.md
+          cp ../out/*.wav .
+          # blind pairs from CC0 references (D-044), copied with their manifest; the key stays on impl-<run_id>
+          if [ -d ../listening/pairs ]; then mkdir -p pairs && cp -r ../listening/pairs/. pairs/; fi
+          # fail-closed publication check (D-043): required as soon as reference records exist
+          if [ -f ../references/LINKS.json ]; then (cd .. && python3 scripts/check_reference_publish.py ev); fi
+          find . -name '*.wav' -not -path './.git/*' | sort | xargs sha256sum > SHA256SUMS
+          printf '# G-LISTEN evidence\n\nDemos rendered by mxg_render from demos/*.events at commit %s; each demo'"'"'s settings are in that events file. Blind pairs (if present) are built from CC0 references only (plan D-044); the answer key is not in this branch.\n\nFiles:\n' "$GITHUB_SHA" > README.md && find . -name '*.wav' -not -path './.git/*' | sort | sed 's/^/- /' >> README.md
           git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "G-LISTEN evidence for $GITHUB_SHA"
           git -c http.extraheader="AUTHORIZATION: basic $AUTH" push "$URL" evidence/G-LISTEN
           echo "evidence commit: $(git rev-parse HEAD)"   # GATE-G-LISTEN.md links archive/<this SHA>.zip
