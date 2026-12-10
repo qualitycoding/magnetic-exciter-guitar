@@ -1,0 +1,43 @@
+name: mutation
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  # S-MUTATE action 1: verifies, on the CI runner, that Mull 0.39.1 for LLVM 19 installs and runs.
+  # Kept with this condition when the file is completed.
+  mutation-install-check:
+    if: contains(github.event.head_commit.message, '[mull-install-check]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang-19 llvm-19 lld-19
+          clang-19 --version
+      - name: list the release assets
+        run: |
+          set -euo pipefail
+          gh release view 0.39.1 --repo mull-project/mull --json assets --jq '.assets[].name'
+      - name: download and install Mull
+        run: |
+          set -euo pipefail
+          gh release download 0.39.1 --repo mull-project/mull --pattern "*mull-19*ubuntu*24.04*amd64*.deb" --output mull.deb
+          sha256sum mull.deb | tee mull.deb.sha256
+          sudo apt-get install -y ./mull.deb
+      - name: versions
+        run: |
+          set -euo pipefail
+          mull-runner --version | tee mull-version.txt
+          grep -q "0.39.1" mull-version.txt
+          grep -q "/usr/lib/mull-ir-frontend-19" mull-version.txt
+          ls -l /usr/lib/mull-ir-frontend-19
