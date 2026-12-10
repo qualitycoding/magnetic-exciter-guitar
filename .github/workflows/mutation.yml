@@ -1,7 +1,10 @@
 name: mutation
 on:
   push:
+  pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 0"   # weekly, Sunday 03:17 UTC: the full run, on the default branch only
 permissions:
   contents: read
 defaults:
@@ -44,54 +47,164 @@ jobs:
           grep -q "/usr/lib/mull-ir-frontend-19" mull-version.txt
           ls -l /usr/lib/mull-ir-frontend-19
 
-  # S-MUTATE actions 2 and 3: builds the core tests with the Mull plug-in, times the fast test list and counts the mutants.
-  # Triggered by '[mull-measure]' in the commit message; kept until the full workflow replaces it.
-  mutation-measure:
-    if: contains(github.event.head_commit.message, '[mull-measure]')
+
+  # Tier selection. push and pull request: the sources changed since the previous commit (or the base) are mutated, all
+  # of them when a shared file changed; a commit message containing [mull-full], a manual dispatch and the weekly
+  # schedule mutate everything. The schedule only runs on the default branch.
+  mutation-plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      full: ${{ steps.plan.outputs.full }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          full=false
+          case "$EVENT" in
+            schedule|workflow_dispatch) full=true ;;
+          esac
+          case "$HEAD_MSG" in
+            *"[mull-full]"*) full=true ;;
+          esac
+          if [ "$full" = true ]; then
+            matrix=$(python3 scripts/mull_include_paths.py matrix all)
+          elif [ "$EVENT" = pull_request ]; then
+            matrix=$(python3 scripts/mull_include_paths.py matrix changed "origin/$BASE_REF")
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            matrix=$(python3 scripts/mull_include_paths.py matrix changed "$BEFORE")
+          else
+            matrix=$(python3 scripts/mull_include_paths.py matrix all)
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
+
+  mutation-shard:
+    needs: mutation-plan
+    if: fromJSON(needs.mutation-plan.outputs.matrix).include[0] != null
+    name: mutation-shard-${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.mutation-plan.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: toolchain and Mull
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y clang-19 llvm-19 lld-19 ninja-build cmake
           gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-0.39.1-ubuntu-amd64-24.04.deb" --output mull.deb
           gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb" --output mull-19.deb
-          sha256sum mull.deb mull-19.deb
+          echo "5a39de65f8e78b93cc9f15fce7b24583af1dd14d84f5b41baf742cc556149617  mull.deb" | sha256sum -c -
+          echo "a7bfe52757147e96058c02a4a52685142b16d8478600f92649be5d9fdb03af14  mull-19.deb" | sha256sum -c -
           sudo apt-get install -y ./mull.deb ./mull-19.deb
-          nproc
-      - name: runner options
+          mull-runner --version
+      - name: build the core tests with the Mull plug-in (this shard only)
         run: |
           set -euo pipefail
-          if ! mull-runner --help > mull-help.txt 2>&1; then echo "help exit code non-zero"; fi
-          cat mull-help.txt
-      - name: build the core tests with the Mull plug-in
-        run: |
-          set -euo pipefail
+          python3 scripts/mull_include_paths.py write "${{ matrix.source }}" mull.yml
+          cat mull.yml
           cmake -S . -B build-mull -G Ninja -DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19 \
             -DCMAKE_BUILD_TYPE=Debug -DMXG_BUILD_PLUGIN=OFF \
             -DCMAKE_CXX_FLAGS="-O0 -g -grecord-command-line -fpass-plugin=/usr/lib/mull-ir-frontend-19"
-          time cmake --build build-mull --target mxg_core_tests -j"$(nproc)"
-      - name: baseline time of the fast list
+          cmake --build build-mull --target mxg_core_tests -j"$(nproc)"
+      - name: run Mull, the runner never decides (threshold 0), the gate job does
         run: |
           set -euo pipefail
-          time build-mull/mxg_core_tests "~[slow]"
-      - name: count the mutants
+          mkdir -p report
+          # Catch2 -a stops a mutant's run at its first failing assertion; [slow] tests are left out (DEVIATIONS.md)
+          mull-runner build-mull/mxg_core_tests --workers "$(nproc)" --timeout 400000 --minimum-timeout 120000 \
+            --mutation-score-threshold 0 --no-output --reporters SQLite --report-dir report --report-name "${{ matrix.id }}" \
+            -- -a "~[slow]"
+          ls -l report
+      - name: shard score
         run: |
           set -euo pipefail
-          time mull-runner build-mull/mxg_core_tests --dry-run --no-cache --timeout 600000 --workers "$(nproc)" \
-            --reporters SQLite --report-dir . --report-name measure -- "~[slow]" > dry-run.log 2>&1
-          tail -30 dry-run.log
-          ls -l *.sqlite
-          python3 - <<'PY'
-          import sqlite3, glob
-          db = glob.glob("*.sqlite")[0]
-          c = sqlite3.connect(db)
-          for (name, sql) in c.execute("select name, sql from sqlite_master where type='table'"):
-              print(sql)
-              print(name, c.execute(f"select count(*) from {name}").fetchone())
-          PY
+          python3 scripts/mull_score.py --min-mutants 1 report/*.sqlite
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mull-report-${{ matrix.id }}
+          path: report/*.sqlite
+          if-no-files-found: error
+
+  # The only required mutation check. It fails when any shard failed, when the score is under the floor, when fewer
+  # than 100 mutants were decided on a full run, and its planted floor of 101 must fail on every run.
+  mutation-gate:
+    needs: [mutation-plan, mutation-shard]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: every shard that was planned must have succeeded
+        env:
+          PLAN: ${{ needs.mutation-plan.result }}
+          SHARDS: ${{ needs.mutation-shard.result }}
+          MATRIX: ${{ needs.mutation-plan.outputs.matrix }}
+        run: |
+          set -euo pipefail
+          echo "plan=$PLAN shards=$SHARDS"
+          test "$PLAN" = success
+          if [ "$(python3 -c 'import json,os;print(len(json.loads(os.environ["MATRIX"])["include"]))')" = 0 ]; then
+            test "$SHARDS" = skipped
+          else
+            test "$SHARDS" = success
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.mutation-shard.result == 'success'
+        with:
+          pattern: mull-report-*
+          path: reports
+          merge-multiple: true
+      - name: score and floor
+        env:
+          FULL: ${{ needs.mutation-plan.outputs.full }}
+        run: |
+          set -euo pipefail
+          if ! ls reports/*.sqlite > /dev/null 2>&1; then
+            echo "no shard ran (no core source changed): nothing to score"
+            exit 0
+          fi
+          floor=$(cat scripts/mull_floor.txt)
+          min=1
+          if [ "$FULL" = true ]; then min=100; fi
+          python3 scripts/mull_score.py --floor "$floor" --min-mutants "$min" reports/*.sqlite
+      - name: the planted floor of 101 must fail
+        run: |
+          set -euo pipefail
+          if ! ls reports/*.sqlite > /dev/null 2>&1; then exit 0; fi
+          if python3 scripts/mull_score.py --floor 101 --min-mutants 1 reports/*.sqlite > planted.log 2>&1; then
+            echo "the gate accepted a floor of 101: it cannot fail"
+            exit 1
+          fi
+          tail -3 planted.log
+
+  # The weekly full run opens an issue for the repository owner when it fails.
+  mutation-notify:
+    needs: mutation-gate
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Weekly mutation run failed" \
+            --body "The weekly full mutation run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
