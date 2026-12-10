@@ -126,6 +126,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p report
+          # A mutant can turn a size into a huge one; without a cap that starved the runner (shard modal, run 48568488112:
+          # "the hosted runner lost communication"). Every test process gets 3 GB of address space at most.
+          ulimit -v 3000000
           # Catch2 -a stops a mutant's run at its first failing assertion; [slow] tests are left out (DEVIATIONS.md)
           mull-runner build-mull/mxg_core_tests --workers "$(nproc)" --timeout 400000 --minimum-timeout 120000 \
             --mutation-score-threshold 0 --no-output --reporters SQLite --report-dir report --report-name "${{ matrix.id }}" \
