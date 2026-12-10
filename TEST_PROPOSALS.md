@@ -4,6 +4,8 @@ Raised by S-REVIEW (`reviews/CODE_REVIEW.md`). The implementer does not edit `te
 their manifest lines, records a D-### and shows each red against the commit named below.
 Red baseline: `96056b5` (before the S-REVIEW fixes). Green: the commit that follows it on this branch.
 
+## (S-ADVERSARIAL adds T-PLUG-008, T-PLUG-009, T-CORE-043, T-PLUG-011 and T-CORE-044 with drafts in `reviews/ADVERSARIAL_REVIEW.md`.)
+
 ## T-CORE-041 Engine recovers after a bend storm and never keeps non-finite state (enforces F-001, F-002, F-003)
 
 - Input: `Engine e; e.prepare(48000, 128)`; `BendRange` 12, `Drive` 0.6 (default), `noteOnString(4, 12, 1.f)`.

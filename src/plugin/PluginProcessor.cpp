@@ -153,6 +153,19 @@ void MagneticExciterProcessor::prepareToPlay(double sampleRate, int samplesPerBl
 
 void MagneticExciterProcessor::releaseResources() {}
 
+// The host asks for silence (transport restart, plug-in reset): no string may ring on (A-001).
+void MagneticExciterProcessor::reset() {
+    impl_->engine.reset();
+    impl_->publish();
+}
+
+// Bypassed: the engine keeps following the MIDI stream, so that a note-off sent while bypassed is not lost (A-002),
+// but nothing is heard.
+void MagneticExciterProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) {
+    processBlock(buffer, midi);
+    buffer.clear();
+}
+
 bool MagneticExciterProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const {
     const auto out = layouts.getMainOutputChannelSet();
     return (out == juce::AudioChannelSet::mono() || out == juce::AudioChannelSet::stereo()) &&
@@ -199,7 +212,9 @@ void MagneticExciterProcessor::changeProgramName(int, const juce::String&) {}
 
 void MagneticExciterProcessor::getStateInformation(juce::MemoryBlock& destData) {
     mxg::ParamValues v{};
-    for (std::size_t i = 0; i < kParamCount; ++i) v[i] = impl_->raw[i]->load();
+    // a NaN set through the host would be saved as 'nan' and make the whole state unreadable (A-003)
+    for (std::size_t i = 0; i < kParamCount; ++i)
+        v[i] = mxg::sanitiseParam(static_cast<mxg::ParamId>(i), impl_->raw[i]->load());
     const std::string text = mxg::serialiseState(v);
     destData.replaceAll(text.data(), text.size());
 }

@@ -719,6 +719,7 @@ int Engine::latencySamples() const { return impl_->ratio == 2 ? HalfBandDecimato
 
 void Engine::setParam(ParamId id, float value) {
     Impl& e = *impl_;
+    if (static_cast<std::size_t>(id) >= static_cast<std::size_t>(ParamId::Count)) return;  // out of contract (A-009)
     const float v = sanitiseParam(id, value);
     const float old = e.p[static_cast<std::size_t>(id)];
     const bool changed = v != old;
