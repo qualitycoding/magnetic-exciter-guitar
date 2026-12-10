@@ -45,6 +45,7 @@ constexpr double kCoilWidth = 0.0093;     // m
 constexpr double kDriveFrac = 0.25, kSenseFrac = 0.0618;
 constexpr double kPickupGap = 0.003, kSigmaY = 0.004, kHumSpacing = 0.018;
 constexpr double kReleaseGamma = 30.0;    // 1/s extra damping on release (D-015)
+constexpr double kRunawayGaps = 20.0;  // |pickup-point displacement| beyond this (60 mm) is numerical runaway, never playing (F-002)
 constexpr double kVoiceOffLevel2 = 1e-12; // (1e-6)^2: -120 dB, a releasing string is freed below it (D-021)
 
 constexpr double kForceK = kForceEff * (4e-7 * kPi) * kTurns * kTurns * (kPi * kPoleRadius * kPoleRadius) / 4.0;
@@ -206,6 +207,8 @@ struct Engine::Impl {
     void setupFixed(Loop& l);
     void retuneShared();
     void releaseVoice(Voice& v);
+    void killVoice(Voice& v);
+    void recover();
     void startNote(int s, int fret, int midi, float vel);
     void control();
     void processChunk(float* out, int n);
@@ -423,6 +426,33 @@ void Engine::Impl::releaseVoice(Voice& v) {
     v.ms.setExtraDamping(kReleaseGamma);
 }
 
+// Hard stop of one voice whose state left the physical range (F-001, F-002). Its loop and string state are cleared, so
+// nothing non-finite survives in it; the shared loop is cleared too because it summed this voice's sense signal.
+void Engine::Impl::killVoice(Voice& v) {
+    v.ms.reset();
+    v.ms.setExtraDamping(0.0);
+    v.held = v.active = false;
+    v.midi = -1;
+    v.level2 = 0.0;
+    v.disp = 0.0;
+    v.loop.clear();
+    v.phiSInit = v.phiPInit = false;
+    shared.clear();
+    reduceTracked();
+}
+
+// Last line of defence: a non-finite sample reached the output, so some state that is not per voice is poisoned (pickup
+// network, decimator, shared loop). Everything is reset, as in prepareToPlay, but the host-visible controller state stays.
+void Engine::Impl::recover() {
+    const float savedBend = bend;
+    const bool savedWheel = wheelOverride;
+    const int savedTick = tick;
+    reset();
+    bend = savedBend;
+    wheelOverride = savedWheel;
+    tick = savedTick;
+}
+
 void Engine::Impl::reduceTracked() {
     // Sustainer: the most recently played held string is tracked
     int best = -1;
@@ -599,7 +629,10 @@ double Engine::Impl::internalSample() {
             driven = sharedDrives && v.held && topo == 1;
             ia = sharedIa;
             ie = sharedIe;
-        } else if (on) {
+        } else if (!on) {
+            // Drive 0: no loop runs, but a released voice's envelope must still fall so that the voice is freed (F-009)
+            if (!v.held) v.loop.env = std::max(0.0, v.loop.env - rampStep);
+        } else {
             Loop& l = v.loop;
             l.env = v.held ? std::min(1.0, l.env + rampStep) : std::max(0.0, l.env - rampStep);
             if (l.env > 0.0) {
@@ -615,8 +648,12 @@ double Engine::Impl::internalSample() {
             }
         }
         const double e = stepVoice(v, ia, driven, ie);
-        sum += v.makeup * e;
         const double dn = v.disp / kPickupGap;  // pickup-point displacement in gaps: the level shown by view()
+        if (!std::isfinite(e) || !(std::fabs(dn) < kRunawayGaps)) {  // also true for NaN
+            killVoice(v);
+            continue;
+        }
+        sum += v.makeup * e;
         v.level2 += levelCoeff * (dn * dn - v.level2);
         if (!v.held && v.level2 < kVoiceOffLevel2 && v.loop.env <= 0.0 && !(sharedDrives && v.loopTopology == 1)) {
             v.active = false;
@@ -663,9 +700,9 @@ void Engine::Impl::processChunk(float* out, int n) {
         }
         const double scaled = static_cast<double>(y) * outGainSm * volSm;
         float o = clip.process(static_cast<float>(scaled));
-        if (!std::isfinite(o)) {  // never let a numerical failure reach the host
+        if (!std::isfinite(o)) {  // never let a numerical failure reach the host, nor stay in the engine
             o = 0.f;
-            clip.reset();
+            recover();
         }
         out[i] = o;
     }
@@ -714,16 +751,16 @@ void Engine::noteOnString(int stringIndex, int fret, float velocity) {
     fret = std::clamp(fret, 0, 24);
     const auto spec = strings(e.inst())[static_cast<std::size_t>(stringIndex)];
     const int open = static_cast<int>(std::lround(69.0 + 12.0 * std::log2(spec.fOpen / 440.0)));
-    if (velocity <= 0.f) {
+    if (!(velocity > 0.f)) {  // also NaN
         noteOff(open + fret);
         return;
     }
-    e.startNote(stringIndex, fret, open + fret, std::clamp(velocity, 0.f, 1.f));
+    e.startNote(stringIndex, fret, open + fret, std::min(velocity, 1.f));
 }
 
 void Engine::noteOn(int midiNote, float velocity) {
     Impl& e = *impl_;
-    if (velocity <= 0.f) {
+    if (!(velocity > 0.f)) {  // also NaN
         noteOff(midiNote);
         return;
     }
@@ -740,7 +777,7 @@ void Engine::noteOn(int midiNote, float velocity) {
     }
     const auto r = allocateString(e.inst(), midiNote, std::span<const int>(busy, n));
     if (!r) return;
-    e.startNote(r->stringIndex, r->fret, midiNote, std::clamp(velocity, 0.f, 1.f));
+    e.startNote(r->stringIndex, r->fret, midiNote, std::min(velocity, 1.f));
 }
 
 void Engine::noteOff(int midiNote) {

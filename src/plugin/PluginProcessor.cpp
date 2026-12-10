@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -93,19 +94,29 @@ struct MagneticExciterProcessor::Impl {
     }
     void publish() {
         const auto w = pack(engine.view());
-        seq.fetch_add(1, std::memory_order_acq_rel);  // odd: writing
+        seq.fetch_add(1, std::memory_order_relaxed);  // odd: writing
+        std::atomic_thread_fence(std::memory_order_release);  // the odd value is visible before any data word (F-004)
         for (std::size_t i = 0; i < kViewWords; ++i) words[i].store(w[i], std::memory_order_relaxed);
         seq.fetch_add(1, std::memory_order_release);  // even: stable
     }
-    void handle(const juce::MidiMessage& m) {
-        if (m.isNoteOn()) {
-            engine.noteOn(m.getNoteNumber(), m.getFloatVelocity());
-        } else if (m.isNoteOff()) {
-            engine.noteOff(m.getNoteNumber());
-        } else if (m.isPitchWheel()) {
-            engine.pitchBend(std::clamp((static_cast<float>(m.getPitchWheelValue()) - 8192.f) / 8192.f, -1.f, 1.f));
-        } else if (m.isController()) {
-            const int cc = m.getControllerNumber(), v = m.getControllerValue();
+    // Decodes a channel message straight from the host's bytes: constructing a juce::MidiMessage allocates for anything
+    // longer than eight bytes (SysEx), which must never happen on the audio thread (F-005). Anything that is not a complete
+    // channel message of one to three bytes is ignored.
+    void handle(const juce::uint8* d, int numBytes) {
+        if (d == nullptr || numBytes < 2 || numBytes > 3 || d[0] < 0x80 || d[0] >= 0xf0) return;
+        const int status = d[0] & 0xf0;
+        if (status == 0xc0 || status == 0xd0) return;  // program change, channel pressure: not used
+        if (numBytes < 3) return;
+        const int d1 = d[1] & 0x7f, d2 = d[2] & 0x7f;
+        if (status == 0x90 && d2 > 0) {
+            engine.noteOn(d1, static_cast<float>(d2) / 127.f);
+        } else if (status == 0x80 || status == 0x90) {  // note-on with velocity 0 is a note-off
+            engine.noteOff(d1);
+        } else if (status == 0xe0) {
+            const int wheel = d1 | (d2 << 7);
+            engine.pitchBend(std::clamp((static_cast<float>(wheel) - 8192.f) / 8192.f, -1.f, 1.f));
+        } else if (status == 0xb0) {
+            const int cc = d1, v = d2;
             if (cc == 1) {
                 engine.modWheel(static_cast<float>(v) / 127.f);
             } else if (cc == 80) {
@@ -113,11 +124,9 @@ struct MagneticExciterProcessor::Impl {
                 const int mode = static_cast<int>(std::lround(raw[static_cast<std::size_t>(mxg::ParamId::Mode)]->load()));
                 const bool rawFamily = mode >= 2;
                 engine.setParam(mxg::ParamId::Mode, static_cast<float>((rawFamily ? 2 : 0) + (v >= 64 ? 1 : 0)));
-            } else if (cc == 123) {
+            } else if (cc == 120 || cc == 123) {  // all sound off, all notes off
                 engine.allNotesOff();
             }
-        } else if (m.isAllNotesOff() || m.isAllSoundOff()) {
-            engine.allNotesOff();
         }
     }
 
@@ -166,7 +175,7 @@ void MagneticExciterProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
             impl_->engine.process(out + pos, at - pos);
             pos = at;
         }
-        impl_->handle(meta.getMessage());
+        impl_->handle(meta.data, meta.numBytes);
     }
     if (pos < numSamples) impl_->engine.process(out + pos, numSamples - pos);
     for (int c = 1; c < numChannels; ++c) buffer.copyFrom(c, 0, buffer, 0, 0, numSamples);

@@ -31,6 +31,11 @@ bool toDouble(const std::string& s, double& v) {
     return end != s.c_str() && *end == '\0' && std::isfinite(v);
 }
 
+// Limits that keep every conversion defined and the memory use bounded (F-006): a render is at most ten minutes long
+// (28.8 million samples, 115 MB as floats), and numeric arguments stay within +-1e6.
+constexpr double kMaxSeconds = 600.0;
+constexpr double kMaxArgument = 1.0e6;
+
 int fail(const std::string& msg, int code) {
     std::fprintf(stderr, "mxg_render: %s\n", msg.c_str());
     return code;
@@ -61,7 +66,8 @@ int main(int argc, char** argv) {
         Event e;
         std::string t;
         if (!(ss >> t)) continue;
-        if (!toDouble(t, e.time) || e.time < 0.0) return fail("line " + std::to_string(lineNo) + ": bad time", 2);
+        if (!toDouble(t, e.time) || e.time < 0.0 || e.time > kMaxSeconds)
+            return fail("line " + std::to_string(lineNo) + ": bad time (0.." + std::to_string(static_cast<int>(kMaxSeconds)) + " s)", 2);
         if (!(ss >> e.type)) return fail("line " + std::to_string(lineNo) + ": missing event type", 2);
         for (std::string a; ss >> a;) e.args.push_back(a);
         const std::size_t want = e.type == "param" ? 2 : e.type == "on" ? 2 : e.type == "string" ? 3 : e.type == "off" ? 1
@@ -73,7 +79,7 @@ int main(int argc, char** argv) {
         events.push_back(e);
     }
     std::stable_sort(events.begin(), events.end(), [](const Event& a, const Event& b) { return a.time < b.time; });
-    if (endTime < 0.0) endTime = (events.empty() ? 0.0 : events.back().time) + 2.0;
+    if (endTime < 0.0) endTime = std::min((events.empty() ? 0.0 : events.back().time) + 2.0, kMaxSeconds);
 
     const double fs = 48000.0;
     const int block = 128;
@@ -121,11 +127,13 @@ int main(int argc, char** argv) {
                 bool found = false;
                 for (const auto& s : mxg::parameterTable()) found = found || s.key == e.args[0];
                 if (!found) return fail("unknown parameter key '" + e.args[0] + "'", 2);
-                if (!toDouble(e.args[1], v)) return fail("bad parameter value '" + e.args[1] + "'", 2);
+                if (!toDouble(e.args[1], v) || std::fabs(v) > kMaxArgument)
+                    return fail("bad parameter value '" + e.args[1] + "'", 2);
             } else if (e.type != "end") {
                 double v;
                 for (const auto& a : e.args)
-                    if (!toDouble(a, v)) return fail("bad numeric argument '" + a + "' in '" + e.type + "'", 2);
+                    if (!toDouble(a, v) || std::fabs(v) > kMaxArgument)
+                        return fail("bad numeric argument '" + a + "' in '" + e.type + "'", 2);
             }
         }
     }
@@ -148,6 +156,7 @@ int main(int argc, char** argv) {
     }
 
     std::vector<unsigned char> wav;
+    wav.reserve(44 + total * 4);
     const std::uint32_t dataBytes = static_cast<std::uint32_t>(total * 4);
     wav.insert(wav.end(), {'R', 'I', 'F', 'F'});
     put32(wav, 36 + dataBytes);

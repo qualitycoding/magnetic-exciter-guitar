@@ -13,7 +13,8 @@
   "S-008",
   "S-009",
   "S-010",
-  "S-011"
+  "S-011",
+  "S-REVIEW"
  ],
  "profiles": [
   "software"
@@ -89,7 +90,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "implementation done (S-011); next S-REVIEW",
+ "status": "S-REVIEW done; next S-ADVERSARIAL",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -111,5 +112,14 @@
   "runner_image": "ubuntu-24.04 x64 (CI run 48415079924)"
  },
  "ci_green_run": "48532540892",
- "ci_negative_run": "48536133184"
+ "ci_negative_run": "48536133184",
+ "review": {
+  "critical": 0,
+  "high": 1,
+  "high_fixed": 1,
+  "medium": 6,
+  "low": 8,
+  "test_proposals": "TEST_PROPOSALS.md",
+  "risks": "reviews/REVIEW_RISKS.md"
+ }
 }
