@@ -9,7 +9,7 @@ severity: Medium
 tags: [tech:juce, phase:implementation, kind:host-contract]
 recorded_by: implementer
 run: impl-20261205T104110Z-magnetic-exciter-vst-plan
-recorded_at: 2026-12-10T15:00:00Z
+recorded_at: 2026-12-10T14:08:00Z
 ---
 ## Trigger
 A JUCE processor with sustaining voices (EBow loops that never decay on their own) and a text state format.

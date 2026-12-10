@@ -9,7 +9,7 @@ severity: High
 tags: [tech:dsp, phase:implementation, kind:robustness]
 recorded_by: implementer
 run: impl-20261205T104110Z-magnetic-exciter-vst-plan
-recorded_at: 2026-12-10T13:00:00Z
+recorded_at: 2026-12-10T12:13:00Z
 ---
 ## Trigger
 A recursive DSP engine (modal strings, IIR network, decimator) whose only defence against NaN is a final `isfinite` replacement of the output sample.

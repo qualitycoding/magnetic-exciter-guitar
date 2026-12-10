@@ -9,7 +9,7 @@ severity: Medium
 tags: [tech:juce, phase:implementation, kind:realtime]
 recorded_by: implementer
 run: impl-20261205T104110Z-magnetic-exciter-vst-plan
-recorded_at: 2026-12-10T13:00:00Z
+recorded_at: 2026-12-10T12:13:00Z
 ---
 ## Trigger
 A processor that decodes host MIDI with `meta.getMessage()` and publishes state to the editor through a hand-written seqlock.

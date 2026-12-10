@@ -9,7 +9,7 @@ severity: Low
 tags: [tech:cpp, phase:implementation, kind:input-validation]
 recorded_by: implementer
 run: impl-20261205T104110Z-magnetic-exciter-vst-plan
-recorded_at: 2026-12-10T13:00:00Z
+recorded_at: 2026-12-10T12:13:00Z
 ---
 ## Trigger
 A command-line tool that parses doubles from a text file and turns them into allocation sizes and `static_cast<int>` values.
