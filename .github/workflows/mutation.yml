@@ -185,7 +185,7 @@ jobs:
           floor=$(cat scripts/mull_floor.txt)
           min=1
           if [ "$FULL" = true ]; then min=100; fi
-          python3 scripts/mull_score.py --floor "$floor" --min-mutants "$min" reports/*.sqlite
+          python3 scripts/mull_score.py --survivors --floor "$floor" --min-mutants "$min" reports/*.sqlite
       - name: the planted floor of 101 must fail
         run: |
           set -euo pipefail
