@@ -83,4 +83,15 @@ jobs:
       - name: count the mutants
         run: |
           set -euo pipefail
-          time mull-runner build-mull/mxg_core_tests --dry-run --workers "$(nproc)" -- "~[slow]" 2>&1 | tail -60
+          time mull-runner build-mull/mxg_core_tests --dry-run --no-cache --timeout 600000 --workers "$(nproc)" \
+            --reporters SQLite --report-dir . --report-name measure -- "~[slow]" > dry-run.log 2>&1
+          tail -30 dry-run.log
+          ls -l *.sqlite
+          python3 - <<'PY'
+          import sqlite3, glob
+          db = glob.glob("*.sqlite")[0]
+          c = sqlite3.connect(db)
+          for (name, sql) in c.execute("select name, sql from sqlite_master where type='table'"):
+              print(sql)
+              print(name, c.execute(f"select count(*) from {name}").fetchone())
+          PY
