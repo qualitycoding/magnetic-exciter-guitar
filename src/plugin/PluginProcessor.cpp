@@ -85,7 +85,7 @@ struct MagneticExciterProcessor::Impl {
     void pushChanged() {
         for (std::size_t i = 0; i < kParamCount; ++i) {
             const float v = raw[i]->load();
-            if (v != lastPushed[i]) {
+            if (std::memcmp(&v, &lastPushed[i], sizeof v) != 0) {  // bitwise: any change, including a new NaN-free value
                 lastPushed[i] = v;
                 engine.setParam(static_cast<mxg::ParamId>(i), v);
             }
