@@ -15,7 +15,8 @@
   "S-010",
   "S-011",
   "S-REVIEW",
-  "S-ADVERSARIAL"
+  "S-ADVERSARIAL",
+  "S-MUTATE"
  ],
  "profiles": [
   "software"
@@ -91,7 +92,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "S-ADVERSARIAL done; next S-MUTATE",
+ "status": "S-MUTATE done; next S-LISTEN (G-REFS then G-LISTEN gates)",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -129,5 +130,13 @@
   "medium": 4,
   "medium_open": 1,
   "low": 5
+ },
+ "mutation": {
+  "score": 62.69,
+  "floor": 57,
+  "mutants": 871,
+  "run": "48602592928",
+  "first_full_run": "48582625713",
+  "planted_floor_101": "failed as required"
  }
 }

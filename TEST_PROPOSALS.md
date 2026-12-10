@@ -53,3 +53,13 @@ Red baseline: `96056b5` (before the S-REVIEW fixes). Green: the commit that foll
 
 - Input: three event files, `1e12 end`, `0 on 1e30 1`, `0 param drive 1e300`.
 - Expected: exit code 2 and no output file written, for each.
+
+## T-CORE-045 Engine behaviours that no frozen test observes (S-MUTATE, `reviews/mutation-survivors.txt`, engine.cpp 37 % killed)
+
+- Basis: 190 of the 302 `engine.cpp` mutants survive. They sit in the paths named in `reviews/CODE_REVIEW.md` section 3 (items 1 to 9).
+- Proposed cases, one TEST_CASE each, every expectation taken from D-019 to D-022 and the parameter table:
+  1. Voice stealing and legato: seven `noteOn` calls on Guitar6 steal the oldest string; a re-fret of a sounding string keeps its amplitude (D-022).
+  2. Instrument or Topology change while strings ring releases them at once (D-021), and the next note carries no old modal state (A-006).
+  3. Each continuous parameter without a behavioural test changes the output in the documented direction: `ScaleFactor` keeps pitch, `PickupType` changes the spectrum, `PickupPosition` moves the level, `Tone`, `Sustain`, `Brightness`, `Volume`, `OutputGain` (dB), `DriverBandwidth`.
+  4. `view()` for Sustainer, Polyphonic and Lorentz after a steal and after note-off.
+- The planner decides the numbers; the survivor list gives the lines each case must kill.
