@@ -12,7 +12,8 @@
   "S-007",
   "S-008",
   "S-009",
-  "S-010"
+  "S-010",
+  "S-011"
  ],
  "profiles": [
   "software"
@@ -88,7 +89,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "implementation in progress (S-010 done locally)",
+ "status": "implementation done (S-011); next S-REVIEW",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -108,5 +109,7 @@
  "perf": {
   "fraction": 0.1574,
   "runner_image": "ubuntu-24.04 x64 (CI run 48415079924)"
- }
+ },
+ "ci_green_run": "48532540892",
+ "ci_negative_run": "48536133184"
 }
