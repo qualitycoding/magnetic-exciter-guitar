@@ -31,7 +31,7 @@ jobs:
       - name: download and install Mull
         run: |
           set -euo pipefail
-          gh release download 0.39.1 --repo mull-project/mull --pattern "*mull-19*ubuntu*24.04*amd64*.deb" --output mull.deb
+          gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb" --output mull.deb
           sha256sum mull.deb | tee mull.deb.sha256
           sudo apt-get install -y ./mull.deb
       - name: versions
