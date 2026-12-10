@@ -27,9 +27,15 @@
   at `--strictness-level 8` runs every test (Fuzz parameters last) and prints the single line `SUCCESS`, then the step exits 1
   at the grep. The string `ALL TESTS PASSED` never appears in either log (`grep -c` finds none; `SUCCESS` appears once).
   pluginval's own exit code is 0; with `set -o pipefail` and `tee` a failing pluginval would already fail the step.
-- Not applied: I did not edit the workflow (the file is quoted verbatim by the plan, and the change is a gate string).
+- Applied on the owner's instruction (2026-12-10): see Resolution below.
 - Proposed fix: replace the grep with `grep -qx "SUCCESS" pluginval.log` (and keep pipefail so a non-zero pluginval exit still
   fails), and amend PLAN.md line 222 and the knowledge item. A negative check for Rule 14: run the step against a plug-in
   that fails one test and confirm the step is red.
 - Effect meanwhile: the three `build-test-*` jobs that run pluginval stay red at that last step; every other step of those jobs
   (core, rt and plug-in tests, pluginval itself) passed on Windows and macOS.
+- Resolution (2026-12-10, owner instruction "make the change yourself"): the step now ends with
+  `tr -d "\r" < pluginval.log | grep -qx "SUCCESS"` (the `tr` makes the whole-line match independent of CRLF logs on
+  Windows). `tests/meta/check_workflows.py` passes. Rule 14 check, run locally on three logs: a log without `SUCCESS`
+  fails the match, a log with a `SUCCESS` line passes, a CRLF log with `SUCCESS` passes. pluginval's own non-zero exit
+  still fails the step through `pipefail`. PLAN.md line 222, ENVIRONMENT.md line 146 and the knowledge item still say
+  `ALL TESTS PASSED`; the planner should amend them (D-###). I did not touch plan/.

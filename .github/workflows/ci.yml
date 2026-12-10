@@ -85,7 +85,8 @@ jobs:
           esac
           PRE=""; [ "${{ runner.os }}" = "Linux" ] && PRE="xvfb-run -a"
           $PRE "$PV" --strictness-level 8 --timeout-ms 120000 --validate "$VST" 2>&1 | tee pluginval.log
-          grep -q "ALL TESTS PASSED" pluginval.log
+          # pluginval 1.0.4 prints a single SUCCESS line when every test passed (TEST_CHALLENGE.md, run 48501960711)
+          tr -d "\r" < pluginval.log | grep -qx "SUCCESS"
       - name: reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
