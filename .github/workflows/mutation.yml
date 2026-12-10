@@ -31,9 +31,11 @@ jobs:
       - name: download and install Mull
         run: |
           set -euo pipefail
-          gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb" --output mull.deb
-          sha256sum mull.deb | tee mull.deb.sha256
-          sudo apt-get install -y ./mull.deb
+          # mull-19 (the compiler plug-in) depends on the runner package `mull` (= 0.39.1): two assets
+          gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-0.39.1-ubuntu-amd64-24.04.deb" --output mull.deb
+          gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb" --output mull-19.deb
+          sha256sum mull.deb mull-19.deb | tee mull.deb.sha256
+          sudo apt-get install -y ./mull.deb ./mull-19.deb
       - name: versions
         run: |
           set -euo pipefail
