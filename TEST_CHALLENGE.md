@@ -19,3 +19,17 @@
   `tests/FROZEN_MANIFEST.sha256` was replaced in place. `python3 tests/meta/check_freeze.py` passes; `mxg_rt_tests` passes
   with and without AddressSanitizer locally. The workflow is unchanged. The planner should record this amendment as a
   `D-###` and re-run its review of the changed test (HANDOFF rule 2); I did not do that part.
+
+## T-PLUG-010 success line `ALL TESTS PASSED` (PLAN S-011 step 1; .github/workflows/ci.yml, `pluginval` step)
+
+- Item: `grep -q "ALL TESTS PASSED" pluginval.log` (ENVIRONMENT.md line 146, PLAN.md line 222, knowledge item subject:pluginval).
+- Evidence: CI run 48501960711 (commit 4300686), jobs `build-test-windows-x64` and `build-test-macos-arm64`: pluginval v1.0.4
+  at `--strictness-level 8` runs every test (Fuzz parameters last) and prints the single line `SUCCESS`, then the step exits 1
+  at the grep. The string `ALL TESTS PASSED` never appears in either log (`grep -c` finds none; `SUCCESS` appears once).
+  pluginval's own exit code is 0; with `set -o pipefail` and `tee` a failing pluginval would already fail the step.
+- Not applied: I did not edit the workflow (the file is quoted verbatim by the plan, and the change is a gate string).
+- Proposed fix: replace the grep with `grep -qx "SUCCESS" pluginval.log` (and keep pipefail so a non-zero pluginval exit still
+  fails), and amend PLAN.md line 222 and the knowledge item. A negative check for Rule 14: run the step against a plug-in
+  that fails one test and confirm the step is red.
+- Effect meanwhile: the three `build-test-*` jobs that run pluginval stay red at that last step; every other step of those jobs
+  (core, rt and plug-in tests, pluginval itself) passed on Windows and macOS.

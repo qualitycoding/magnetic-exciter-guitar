@@ -20,6 +20,7 @@ include(FetchContent)
 # --- JUCE-free DSP core (D-010) ---
 file(GLOB MXG_CORE_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/core/src/*.cpp)
 add_library(mxg_core STATIC ${MXG_CORE_SOURCES})
+set_target_properties(mxg_core PROPERTIES POSITION_INDEPENDENT_CODE ON)   # linked into the VST3 shared module
 if(MSVC)
   add_compile_definitions(_USE_MATH_DEFINES NOMINMAX)   # M_PI in sources and frozen tests (cold read)
 endif()
