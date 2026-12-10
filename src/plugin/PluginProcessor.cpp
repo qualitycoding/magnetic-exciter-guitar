@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <string_view>
 
 #include "PluginEditor.h"
@@ -171,6 +172,9 @@ void MagneticExciterProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
     if (pos < numSamples) impl_->engine.process(out + pos, numSamples - pos);
     for (int c = 1; c < numChannels; ++c) buffer.copyFrom(c, 0, buffer, 0, 0, numSamples);
     midi.clear();
+    // NEGATIVE RUN (S-011, throwaway branch only): non-finite output when hosted as a VST3, so that the unit tests
+    // (undefined wrapper type) stay green and only pluginval sees it.
+    if (wrapperType == juce::AudioProcessor::wrapperType_VST3) out[0] = std::numeric_limits<float>::quiet_NaN();
     impl_->publish();
 }
 
