@@ -43,3 +43,44 @@ jobs:
           grep -q "0.39.1" mull-version.txt
           grep -q "/usr/lib/mull-ir-frontend-19" mull-version.txt
           ls -l /usr/lib/mull-ir-frontend-19
+
+  # S-MUTATE actions 2 and 3: builds the core tests with the Mull plug-in, times the fast test list and counts the mutants.
+  # Triggered by '[mull-measure]' in the commit message; kept until the full workflow replaces it.
+  mutation-measure:
+    if: contains(github.event.head_commit.message, '[mull-measure]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: toolchain and Mull
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang-19 llvm-19 lld-19 ninja-build cmake
+          gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-0.39.1-ubuntu-amd64-24.04.deb" --output mull.deb
+          gh release download 0.39.1 --repo mull-project/mull --pattern "Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb" --output mull-19.deb
+          sha256sum mull.deb mull-19.deb
+          sudo apt-get install -y ./mull.deb ./mull-19.deb
+          nproc
+      - name: runner options
+        run: |
+          set -euo pipefail
+          if ! mull-runner --help > mull-help.txt 2>&1; then echo "help exit code non-zero"; fi
+          cat mull-help.txt
+      - name: build the core tests with the Mull plug-in
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-mull -G Ninja -DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19 \
+            -DCMAKE_BUILD_TYPE=Debug -DMXG_BUILD_PLUGIN=OFF \
+            -DCMAKE_CXX_FLAGS="-O0 -g -grecord-command-line -fpass-plugin=/usr/lib/mull-ir-frontend-19"
+          time cmake --build build-mull --target mxg_core_tests -j"$(nproc)"
+      - name: baseline time of the fast list
+        run: |
+          set -euo pipefail
+          time build-mull/mxg_core_tests "~[slow]"
+      - name: count the mutants
+        run: |
+          set -euo pipefail
+          time mull-runner build-mull/mxg_core_tests --dry-run --workers "$(nproc)" -- "~[slow]" 2>&1 | tail -60
