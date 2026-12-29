@@ -92,7 +92,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "S-LISTEN action 0 (G-REFS answered done; REF-02 audio missing)",
+ "status": "S-LISTEN: gate G-LISTEN round 1 open (waiting for the owner)",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -113,7 +113,7 @@
   "fraction": 0.1574,
   "runner_image": "ubuntu-24.04 x64 (CI run 48415079924)"
  },
- "ci_green_run": "48532540892",
+ "ci_green_run": "52422752262",
  "ci_negative_run": "48536133184",
  "review": {
   "critical": 0,
@@ -139,5 +139,15 @@
   "first_full_run": "48582625713",
   "planted_floor_101": "failed as required"
  },
- "gate": null
+ "gate": {
+  "id": "G-LISTEN",
+  "round": 1,
+  "status": "OPEN",
+  "evidence_commit": "00fa2124737b670e2c7bee21dc9b53a6f7fb1807",
+  "key_sha256": "76558887f6ca7f6d76100a6d148ea89525dc3e18a23d87ebfedb86a6c0edeed2",
+  "seed": 1798505369,
+  "pairs": 3,
+  "pass_condition": "at most 2 of 3 correct"
+ },
+ "listen_rounds": 1
 }
