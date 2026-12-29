@@ -29,3 +29,4 @@
 | 2026-12-29T20:32Z | S-LISTEN | 1 | blocked | 01ed6b3 | G-LISTEN round 1: question 0 answered (0 of 3 correct, render judged softer); no allowed response yet, gate still open |
 | 2026-12-29T20:39Z | S-LISTEN | 1 | iterate | 8933bda | G-LISTEN round 1 answered: iterate (render too soft, Harmonic mode not pure, velocity range small, pluck angle unanswered); round 2 starts |
 | 2026-12-29T21:11Z | S-LISTEN | 2 | change | 58d9071 | round 2 from the owner iterate answers: velocity now scales the exciter rail (about 6 dB per halving), Harmonic mode gets an output band-pass (Q 1), Normal timbre kept soft; all frozen suites pass; new pairs seed 1798578667 |
+| 2026-12-29T21:50Z | S-LISTEN | 2 | blocked | cceaef4 | evidence commit 5b0a2ee on evidence/G-LISTEN (CI run 52614750229 green; mutation incremental gate scored engine.cpp alone, 37.66 percent against floor 57, full run requested); GATE-G-LISTEN-r2.md written, waiting for the owner |

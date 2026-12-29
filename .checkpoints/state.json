@@ -92,7 +92,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "S-LISTEN: gate G-LISTEN round 1 open (waiting for the owner)",
+ "status": "S-LISTEN: gate G-LISTEN round 2 open (waiting for the owner)",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -113,7 +113,7 @@
   "fraction": 0.1574,
   "runner_image": "ubuntu-24.04 x64 (CI run 48415079924)"
  },
- "ci_green_run": "52422752262",
+ "ci_green_run": "52614750229",
  "ci_negative_run": "48536133184",
  "review": {
   "critical": 0,
@@ -141,15 +141,14 @@
  },
  "gate": {
   "id": "G-LISTEN",
-  "round": 1,
-  "status": "ANSWERED",
-  "evidence_commit": "00fa2124737b670e2c7bee21dc9b53a6f7fb1807",
-  "key_sha256": "76558887f6ca7f6d76100a6d148ea89525dc3e18a23d87ebfedb86a6c0edeed2",
-  "seed": 1798505369,
+  "round": 2,
+  "status": "OPEN",
+  "evidence_commit": "5b0a2ee27d354b8a017f04e728743c18b13f8efc",
+  "key_sha256": "2410453179dd5f87c552fb004464b13e5b7689da3acf457bd79a123066f19a6a",
+  "seed": 1798578667,
   "pairs": 3,
   "pass_condition": "at most 2 of 3 correct",
-  "partial_response": "Q0 answered 2026-12-29T20:31Z: 0 of 3 correct (picked the render each time; cue: timbre softer)",
-  "response": "iterate"
+  "round1": "iterate (key-r1)"
  },
- "listen_rounds": 1
+ "listen_rounds": 2
 }
