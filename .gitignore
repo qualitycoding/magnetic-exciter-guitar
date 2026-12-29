@@ -5,3 +5,5 @@ __pycache__/
 *.wav
 !demos/**/*.wav
 .refs/
+!listening/pairs/**/*.wav
+!references/audio/**/*.wav
