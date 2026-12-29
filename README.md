@@ -1,6 +1,6 @@
 # G-LISTEN evidence
 
-Demos rendered by mxg_render from demos/*.events at commit d39c4a4848e7f94b62ac27e78702bd325dfdb876; each demo's settings are in that events file. Blind pairs (if present) are built from CC0 references only (plan D-044); the answer key is not in this branch.
+Demos rendered by mxg_render from demos/*.events at commit cceaef4d415b978b88bc3152e5670902fb3e3872; each demo's settings are in that events file. Blind pairs (if present) are built from CC0 references only (plan D-044); the answer key is not in this branch.
 
 Files:
 - ./01-melody-ebow.wav
