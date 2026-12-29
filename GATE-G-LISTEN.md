@@ -1,5 +1,5 @@
 # GATE G-LISTEN (round 1 of 3)
-- Status: OPEN
+- Status: ANSWERED (iterate; round 2 is `GATE-G-LISTEN-r2.md`)
 - Opened: 2026-12-29T01:45Z, commit recorded in the next commit of this branch, step S-LISTEN action 2, implementation branch `impl-20261205T104110Z-magnetic-exciter-vst-plan`
 - Blocks: S-INTEGRATE
 - Continues meanwhile: none (S-RETRO and S-KNOW come after this gate)
@@ -37,7 +37,21 @@
 - `add-references: <paths or links>`
 - `stop`
 ## Response
-- Response: (waiting). Question 0 has been answered; questions 1 to 8 and one of the allowed responses are still outstanding, and a partial answer is not an allowed response, so the gate stays open.
+- Response: `iterate` (the notes are the answers below)
+- Given by: the repository owner, 2026-12-29 20:38 (Europe/London), via chat
+- Verbatim (after the answer to question 0 recorded below):
+  - "Iterate:"
+  - "1 - yes"
+  - "2 - it seems ok although it's not as pure a sound as i expected"
+  - "3 - yes"
+  - "4 - yes"
+  - "5 - yes"
+  - "6 - no"
+  - "7 - there doesn't seem to be much variation in max volume"
+  - "8 - is that the 12- level- balance? If so, it seems ok"
+- Recorded by: Claude (implementer), commit recorded in the next commit of this branch
+- Reading (implementer, to be confirmed in round 2): 1 demos 01 to 04 sound like a handheld exciter; 2 Harmonic mode is acceptable but less pure than expected; 3 sustainer chord and polyphonic chord behave as expected; 4 bass bloom is right; 5 keep the raw modes; 6 no note, string, topology or mode is much quieter, louder, distorted or silent; 7 the loudness range is too small, because the final level hardly changes with velocity (this is the known behaviour, pre-mortem R-028); 8 the pluck-angle question is about the end of demo **06** (plucks at 0°, 30° and 90°), not demo 12, so it is not answered yet and is asked again in round 2.
+- Carried into round 2: the softer timbre of the render (question 0), the purity of Harmonic mode (2), the small velocity range (7), and the unanswered pluck angle (8).
 ## Partial answer to question 0 (recorded 2026-12-29T20:35Z, round 1)
 - Given by: the repository owner, 2026-12-29 20:31 (Europe/London), via chat
 - Verbatim: "Pair 1 b is real. The timber is softer" / "Pair 2 a is real, same reason" / "Pair 3 a is real, same reason"

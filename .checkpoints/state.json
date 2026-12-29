@@ -142,13 +142,14 @@
  "gate": {
   "id": "G-LISTEN",
   "round": 1,
-  "status": "OPEN",
+  "status": "ANSWERED",
   "evidence_commit": "00fa2124737b670e2c7bee21dc9b53a6f7fb1807",
   "key_sha256": "76558887f6ca7f6d76100a6d148ea89525dc3e18a23d87ebfedb86a6c0edeed2",
   "seed": 1798505369,
   "pairs": 3,
   "pass_condition": "at most 2 of 3 correct",
-  "partial_response": "Q0 answered 2026-12-29T20:31Z: 0 of 3 correct (picked the render each time; cue: timbre softer)"
+  "partial_response": "Q0 answered 2026-12-29T20:31Z: 0 of 3 correct (picked the render each time; cue: timbre softer)",
+  "response": "iterate"
  },
  "listen_rounds": 1
 }
