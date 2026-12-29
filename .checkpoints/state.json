@@ -92,7 +92,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "S-LISTEN: halted at gate G-REFS (GATE-G-REFS.md OPEN)",
+ "status": "S-LISTEN action 0 (G-REFS answered done; REF-02 audio missing)",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -139,5 +139,5 @@
   "first_full_run": "48582625713",
   "planted_floor_101": "failed as required"
  },
- "gate": "G-REFS"
+ "gate": null
 }

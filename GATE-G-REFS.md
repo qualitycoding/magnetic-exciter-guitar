@@ -1,5 +1,5 @@
 # GATE G-REFS (round 1 of no limit)
-- Status: OPEN
+- Status: ANSWERED
 - Opened: 2026-12-10T18:40Z, commit a0996de (base of this record), step S-LISTEN action 0
 - Blocks: S-LISTEN action 0 onwards (reference check, blind pairs, `GATE-G-LISTEN`), and so S-INTEGRATE
 - Continues meanwhile: none of the remaining steps (S-MUTATE is done); S-RETRO and S-KNOW come after the listening gate
@@ -16,7 +16,13 @@ Download from Freesound, with your account, the REF-01 pack files, the four REF-
 - `done`
 - `stop` (S-LISTEN continues with the demo questions only, and the blind-pair score is recorded as not run)
 ## Response
-- Response:
-- Given by:
-- Verbatim:
-- Recorded by:
+- Response: done
+- Given by: the repository owner (Dr Boots, account qualitycoding), 2026-12-29T00:30Z, via chat
+- Verbatim: "Done"
+- Recorded by: Claude (implementer), commit recorded in the next commit of this branch
+
+## Check of the committed references (implementer, 2026-12-29, branch at f27223f)
+- REF-01: 15 files `43460..43474__symfonysid__ebow_guitar_*_rs.wav` and `_readme_and_license.txt` (licence line: Creative Commons 0 for every sound).
+- REF-03: `578864__pappabert__ebow.wav` (19 689 594 bytes).
+- REF-02: only `_readme_and_license.txt` (it lists `545876`, `545877`, `545878` and `545879`, the four "ebow-guitar-drone" files, as CC0) and a stray one-byte `.0` placeholder left by the web uploader. **The four drone WAV files are not in the branch.** The last commit (f27223f) added the readme only.
+- The response `done` is recorded as given. S-LISTEN continues with REF-01 and REF-03; REF-02 is not used until its four files are in the branch (no new gate is needed for that).
