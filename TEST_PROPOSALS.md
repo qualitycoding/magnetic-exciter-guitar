@@ -63,3 +63,7 @@ Red baseline: `96056b5` (before the S-REVIEW fixes). Green: the commit that foll
   3. Each continuous parameter without a behavioural test changes the output in the documented direction: `ScaleFactor` keeps pitch, `PickupType` changes the spectrum, `PickupPosition` moves the level, `Tone`, `Sustain`, `Brightness`, `Volume`, `OutputGain` (dB), `DriverBandwidth`.
   4. `view()` for Sustainer, Polyphonic and Lorentz after a steal and after note-off.
 - The planner decides the numbers; the survivor list gives the lines each case must kill.
+
+## T-META-007: publication check for listening references (plan D-043 (4))
+
+Move `scripts/check_reference_publish_test.py` (written by the implementer, 11 checks, standard library only) into `tests/meta/check_reference_publish_test.py` and add it to the freeze manifest. It builds a scratch repository with one private and one CC0 reference and requires `scripts/check_reference_publish.py` to refuse an exact, a trimmed and a one-sample-shifted copy of the private file, a pair absent from the manifest, a pair derived from a private reference, a stray untracked file and a link record without the flag, and to accept the demos, a CC0 file and a manifest-listed pair, in bundle mode and in `--tree` mode. Wire it into the `meta` job in `ci.yml` when it moves.
