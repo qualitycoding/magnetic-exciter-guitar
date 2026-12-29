@@ -37,4 +37,10 @@
 - `add-references: <paths or links>`
 - `stop`
 ## Response
-- Response: (waiting)
+- Response: (waiting). Question 0 has been answered; questions 1 to 8 and one of the allowed responses are still outstanding, and a partial answer is not an allowed response, so the gate stays open.
+## Partial answer to question 0 (recorded 2026-12-29T20:35Z, round 1)
+- Given by: the repository owner, 2026-12-29 20:31 (Europe/London), via chat
+- Verbatim: "Pair 1 b is real. The timber is softer" / "Pair 2 a is real, same reason" / "Pair 3 a is real, same reason"
+- Scoring (implementer, `scripts/score_blind.py`, key `listening/key-r1.b64`, sha256 76558887f6ca7f6d76100a6d148ea89525dc3e18a23d87ebfedb86a6c0edeed2 checked before decoding): the picks B, A, A name the plug-in each time. **0 of 3 correct** (pair 1: real was A; pair 2: real was B; pair 3: real was B).
+- How to read it: the scale's threshold (at most 2 of 3 correct) is met, but the result is not "indistinguishable". You told the two apart in all three pairs, with the same cue (timbre), and the cue you took for the real string, the softer sound, is the render. So the render is softer than the real recordings, and the recordings are brighter. Measured on the prepared 6 s inputs (not from the key): the render's energy above 2 kHz is 20 to 21 dB lower than the reference's in all three pairs (reference -12.4, -13.7 and -10.8 dB of total energy; render -33.8, -34.6 and -31.4 dB), and its spectral centroid is 11 to 19 % lower (936 against 1102 Hz, 883 against 1004 Hz, 993 against 1222 Hz). Part of the brightness of the recordings may be the recording chain (microphone or amplifier), which the single timbre cue cannot separate from the string; question 0 asked which of the two it was.
+- Still needed: your answers to questions 1 to 8, whether the "softer" cue in question 0 was the string (overtones, bowing noise) or the recording chain, and one allowed response (`proceed`, `iterate: <notes>`, `proceed-with-rescope: <text>`, `add-references: <paths or links>`, `stop`). `iterate` would let me raise the high-frequency content of the modelled string and pickup, then run round 2 with new pairs. Nothing is decided on your behalf.
