@@ -28,7 +28,8 @@ constexpr double kMuRef = 2.263e-3;       // kg/m, D3 guitar string (D-014)
 
 // Exciter and pickup constants (D-013, D-014, D-016, D-017; tools/oracle/mxg_ref.py ExciterConfig, PickupConfig)
 constexpr double kRamp = 0.03;            // s, engage/disengage ramp
-constexpr double kVRail = 4.5;            // V
+constexpr double kVRail = 4.5;            // V, rail of the exciter amplifier at velocity 1
+constexpr double kVelFloor = 1.0 / 127.0; // smallest velocity that scales the rail (MIDI velocity 1)
 constexpr double kCoilR = 24.0;           // ohm
 constexpr double kISat = 0.6, kIOff = 0.2;
 constexpr double kGapDrive = 0.003, kGapSense = 0.003, kRMin = 0.0005;
@@ -39,6 +40,7 @@ constexpr double kLorentzK = 0.0025;      // N/A
 constexpr double kMountedGain = 10.0;     // electronics gain of the mounted topologies relative to the EBow (D-014)
 constexpr double kSenseLp = 2000.0;       // Hz
 constexpr double kHpHz = 20.0, kApHz = 5.0, kBpQ = 2.0;
+constexpr double kPurifyQ = 1.0;           // Q of the Harmonic-mode output filter (G-LISTEN round 1)
 constexpr double kNoiseV = 1e-7;          // V rms sense-coil noise floor
 constexpr double kEbowSpacing = 0.018;    // m, sense-to-drive distance
 constexpr double kCoilWidth = 0.0093;     // m
@@ -106,6 +108,8 @@ struct Loop {
     OnePoleHP hp;
     OnePoleAP ap;
     BandPass bp1, bp2;
+    BandPass bp3;   // Harmonic mode: output filter after the saturator, centred on the target partial
+    bool purify = false;
     Adaa1Tanh sat;
     RLCoil coil;
     double lpY = 0.0;
@@ -118,6 +122,7 @@ struct Loop {
         ap.reset();
         bp1.reset();
         bp2.reset();
+        bp3.reset();
         sat.reset();
         coil.reset();
         lpY = 0.0;
@@ -137,6 +142,7 @@ struct Voice {
     double length = 0.6477, f0 = 82.41, mu = 1e-3, ea = 3e4, kmag = 0.0, lorentz = 0.0;
     double makeup = 1.0;
     double gain = 0.0;              // smoothed electronics gain x velocity
+    double rail = kVRail;           // smoothed rail of the exciter amplifier: kVRail x velocity (G-LISTEN round 1)
     Loop loop;
     double phiSPrev = 0.0, phiPPrev = 0.0;
     bool phiSInit = false, phiPInit = false;
@@ -167,6 +173,7 @@ struct Engine::Impl {
     int tracked = -1;  // Sustainer: most recently played held string
     Loop shared;       // Sustainer loop
     double sharedGain = 0.0;
+    double sharedRail = kVRail;
     Noise noise;
     int heldTopology = 0;
 
@@ -195,6 +202,9 @@ struct Engine::Impl {
     double electronicsGain(float velocity) const {
         return driveGain(param(ParamId::Drive)) * static_cast<double>(velocity) * (topology() == 0 ? 1.0 : kMountedGain);
     }
+    // Velocity is the supply of the exciter amplifier: the loop gain still follows electronicsGain, but the rail that
+    // limits the drive voltage, and with it the settled level, scales with the velocity (1 at velocity 1).
+    static double railFor(float velocity) { return kVRail * std::clamp(static_cast<double>(velocity), kVelFloor, 1.0); }
     std::size_t numStrings() const { return strings(inst()).size(); }
 
     void prepare(double host, int block);
@@ -393,6 +403,7 @@ void Engine::Impl::retuneLoop(Voice& v) {
     Loop& l = v.loop;
     const int md = mode();
     l.raw = md >= 2;
+    l.purify = md == 1;
     if (l.raw) {
         l.pol = md == 3 ? -1.f : 1.f;
         return;
@@ -407,6 +418,7 @@ void Engine::Impl::retuneLoop(Voice& v) {
     const double fc = compensatedCentre(ft, kBpQ, lag);
     l.bp1.setup(fc, kBpQ, fsInt);
     l.bp2.setup(fc, kBpQ, fsInt);
+    l.bp3.setup(ft, kPurifyQ, fsInt);
 }
 
 void Engine::Impl::retuneShared() {
@@ -417,6 +429,8 @@ void Engine::Impl::retuneShared() {
     shared.pol = v.loop.pol;
     shared.bp1 = v.loop.bp1;
     shared.bp2 = v.loop.bp2;
+    shared.bp3 = v.loop.bp3;
+    shared.purify = v.loop.purify;
     // keep the shared loop's own filter state: copy coefficients only
 }
 
@@ -495,6 +509,7 @@ void Engine::Impl::startNote(int s, int fret, int midi, float vel) {
         v.level2 = v.active ? v.level2 : 0.0;
         v.makeup = makeupFor(topo, mode());
         v.gain = electronicsGain(vel);
+        v.rail = railFor(vel);
         v.loopTopology = topo;
     }
     v.held = true;
@@ -505,6 +520,7 @@ void Engine::Impl::startNote(int s, int fret, int midi, float vel) {
             if (!shared.env) { shared.clear(); }
             setupFixed(shared);
             sharedGain = electronicsGain(vel);
+            sharedRail = railFor(vel);
         }
         retuneShared();
     } else {
@@ -613,8 +629,9 @@ double Engine::Impl::internalSample() {
             l.lpY = (1.0 - lpC) * (vs + kNoiseV * noise.gaussian()) + lpC * l.lpY;
             float x = l.hp.process(static_cast<float>(l.lpY));
             x = l.raw ? l.ap.process(x) : l.bp2.process(l.bp1.process(x));
-            const double drive = l.env * static_cast<double>(l.pol) * sharedGain * static_cast<double>(x) / kVRail;
-            const float va = static_cast<float>(kVRail) * l.sat.process(static_cast<float>(drive));
+            const double drive = l.env * static_cast<double>(l.pol) * sharedGain * static_cast<double>(x) / sharedRail;
+            float va = static_cast<float>(sharedRail) * l.sat.process(static_cast<float>(drive));
+            if (l.purify && !l.raw) va = l.bp3.process(va);
             sharedIa = static_cast<double>(l.coil.process(va));
             sharedIe = kISat * std::tanh((l.env * kIOff + sharedIa) / kISat);
             sharedDrives = true;
@@ -640,8 +657,9 @@ double Engine::Impl::internalSample() {
                 l.lpY = (1.0 - lpC) * (vs + kNoiseV * noise.gaussian()) + lpC * l.lpY;
                 float x = l.hp.process(static_cast<float>(l.lpY));
                 x = l.raw ? l.ap.process(x) : l.bp2.process(l.bp1.process(x));
-                const double drive = l.env * static_cast<double>(l.pol) * v.gain * static_cast<double>(x) / kVRail;
-                const float va = static_cast<float>(kVRail) * l.sat.process(static_cast<float>(drive));
+                const double drive = l.env * static_cast<double>(l.pol) * v.gain * static_cast<double>(x) / v.rail;
+                float va = static_cast<float>(v.rail) * l.sat.process(static_cast<float>(drive));
+                if (l.purify && !l.raw) va = l.bp3.process(va);
                 ia = static_cast<double>(l.coil.process(va));
                 ie = kISat * std::tanh((l.env * kIOff + ia) / kISat);
                 driven = true;
@@ -686,9 +704,15 @@ void Engine::Impl::processChunk(float* out, int n) {
         volSm += aHost20 * (vol * vol - volSm);
         // smoothed electronics gain of the held strings (D-021)
         for (auto& v : voices)
-            if (v.held) v.gain += aHost20 * (electronicsGain(v.velocity) - v.gain);
-        if (topology() == 1 && tracked >= 0)
-            sharedGain += aHost20 * (electronicsGain(voices[static_cast<std::size_t>(tracked)].velocity) - sharedGain);
+            if (v.held) {
+                v.gain += aHost20 * (electronicsGain(v.velocity) - v.gain);
+                v.rail += aHost20 * (railFor(v.velocity) - v.rail);
+            }
+        if (topology() == 1 && tracked >= 0) {
+            const float tv = voices[static_cast<std::size_t>(tracked)].velocity;
+            sharedGain += aHost20 * (electronicsGain(tv) - sharedGain);
+            sharedRail += aHost20 * (railFor(tv) - sharedRail);
+        }
 
         float y;
         if (ratio == 2) {

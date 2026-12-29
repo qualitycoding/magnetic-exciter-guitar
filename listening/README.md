@@ -52,3 +52,7 @@ cut again and scaled to -23 dBFS by `scripts/make_blind_pairs.py` (copied unmodi
 3f33f54fa962ea91910d57d92a2365a7ae9a591f), window `start`, 24-bit WAV. `pairs/MANIFEST.json` has the seed and the sha256 of every file.
 The renders are Guitar (6), EBow, Normal, drive 0.6, humbucker, scale 0.9803, MIDI note at velocity 1.0 (`render/*.events`).
 The answer key is `key-r1.b64` (base64, outside `pairs/`); do not decode it before answering.
+
+## Round 2
+
+Round 2 uses the same three references and the same Normal-mode renders (the owner chose to keep the Normal-mode timbre soft, so the audio is byte-identical to round 1), with a new seed (1798578667) and a new side assignment: `pairs/MANIFEST.json` has `"round": 2`, the key is `key-r2.b64`. Round 1's `key-r1.b64` stays in the branch. Demo 04 (velocity) and demo 05 (Harmonic mode) are rendered by the changed engine.
