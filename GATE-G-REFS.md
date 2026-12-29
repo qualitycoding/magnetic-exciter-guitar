@@ -26,4 +26,4 @@ Download from Freesound, with your account, the REF-01 pack files, the four REF-
 - REF-03: `578864__pappabert__ebow.wav` (19 689 594 bytes).
 - REF-02: only `_readme_and_license.txt` (it lists `545876`, `545877`, `545878` and `545879`, the four "ebow-guitar-drone" files, as CC0) and a stray one-byte `.0` placeholder left by the web uploader. **The four drone WAV files are not in the branch.** The last commit (f27223f) added the readme only.
 - The response `done` is recorded as given. S-LISTEN continues with REF-01 and REF-03; REF-02 is not used until its four files are in the branch (no new gate is needed for that).
-- Update, 2026-12-29: the four REF-02 drone files were pushed afterwards (merge 67adb51); sha256 values are in . All 20 records are CC0; see DEVIATIONS.md for the one page that could not be read (43471).
+- Update, 2026-12-29: the four REF-02 drone files were pushed afterwards (merge 67adb51); sha256 values are in `references/LINKS.json`. All 20 records are CC0; see `DEVIATIONS.md` for the one page that could not be read (43471).
