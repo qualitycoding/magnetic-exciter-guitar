@@ -75,7 +75,8 @@ jobs:
           esac
           curl -sSfL -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ matrix.pluginval }}.zip"
           if [ "${{ runner.os }}" = "macOS" ]; then echo "$SUM  pv.zip" | shasum -a 256 -c -; else echo "$SUM  pv.zip" | sha256sum -c -; fi
-          unzip -q pv.zip -d pv
+          # the Windows runner image's Git Bash has no unzip (run 52420126174); PowerShell extracts there
+          if [ "${{ runner.os }}" = "Windows" ]; then powershell -NoProfile -Command "Expand-Archive -Path pv.zip -DestinationPath pv"; else unzip -q pv.zip -d pv; fi
           VST=$(find build -name "Magnetic Exciter.vst3" -maxdepth 6 -type d | head -n 1)
           test -n "$VST"
           case "${{ runner.os }}" in
