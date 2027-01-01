@@ -186,12 +186,12 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Actions:
   1. Replace `src/plugin/PluginProcessor.cpp`: APVTS built from `mxg::parameterTable()` (AudioParameterFloat / AudioParameterChoice, `ParameterID{key, 1}`); `prepareToPlay` → `engine.prepare`, `setLatencySamples(engine.latencySamples())`; `processBlock` with `juce::ScopedNoDenormals`, MIDI events applied at their sample positions by splitting the block (note on/off, pitch wheel, CC1 → modWheel, CC80 → Mode normal/harmonic, CC123 → allNotesOff), parameters read at each block start from the raw atomics and pushed with `setParam` only when a value differs from the last value pushed (D-018: so the mod-wheel and CC 80 overrides persist), mono output copied to every output channel; state via `serialiseState`/`parseState` (D-020); `latestView()` from the seqlock of D-021.
   Also: `isBusesLayoutSupported` accepts a disabled input and a mono or stereo output only; `getTailLengthSeconds` returns 1.0 (release −60 dB in 0.23 s plus the network and decimator, rounded up); `hasEditor` true; one program.
-  2. Grep the JUCE 9.0.6 headers for every JUCE API used (`grep -rn "<name>" build/_deps/juce-src/modules`); add a `static_assert(JUCE_MAJOR_VERSION == 9)`.
+  2. Grep the JUCE 9.0.7 headers for every JUCE API used (`grep -rn "<name>" build/_deps/juce-src/modules`); add a `static_assert(JUCE_MAJOR_VERSION == 9)`.
 - Outputs: `src/plugin/PluginProcessor.cpp`
 - Evidence produced: T-PLUG-001..003, T-PLUG-005, T-PLUG-006 green
 - Done when: T-PLUG-001, -002, -003, -005, -006 pass locally (Linux) and in CI on all five platforms, read from `plugin-tests.xml` in each `reports-<id>` artefact (T-PLUG-004 stays red until S-010, so the job is red until then).
 - Checkpoint: `completed: [S-009]`
-- On failure: an API missing at 9.0.6 → decision rule in DECISIONS.
+- On failure: an API missing at 9.0.7 → decision rule in DECISIONS.
 - Gate: none
 - Relevant decisions/claims: D-010, D-020, D-021, C-031, C-032
 - Lessons applied: L-20261009T160900Z-juce-api-assumed-from-memory-compile-caught-and-version-floor-unchecked, L-20261009T092006Z-juce-code-delivered-uncompiled-again, L-20261007T150800Z-host-facing-accessors-missing, L-20261119T130100Z-test-written-against-guessed-processor-api
@@ -219,7 +219,7 @@ Step order: S-000 → S-001 → S-002 → (S-003, S-004, S-005 in any order) →
 - Depends on: S-007, S-008, S-010
 - Inputs: `.github/workflows/ci.yml`, ENVIRONMENT.md section 4
 - Actions:
-  1. Push; wait for the run; every job must be green, including the `pluginval` step of each `build-test-*` job except `build-test-linux-arm64` (T-PLUG-010: `pluginval --strictness-level 8 --timeout-ms 120000 --validate <VST3 path>`, exactly as the workflow step with the success line `ALL TESTS PASSED` asserted from the log, per knowledge item subject:pluginval), `sanitizers`, `oldest-toolchain`, `alpine`, `golden`, `meta`, `perf-linux-x64`.
+  1. Push; wait for the run; every job must be green, including the `pluginval` step of each `build-test-*` job except `build-test-linux-arm64` (T-PLUG-010: `pluginval --strictness-level 8 --timeout-ms 120000 --validate <VST3 path>`, exactly as the workflow step with the success line `SUCCESS` (pluginval 1.0.4 prints no other success line; the Windows log has CRLF line ends) asserted from the log, per knowledge item K-20270101T172223Z-pluginval-1-0-4-prints-success-not-all-tests-passed), `sanitizers`, `oldest-toolchain`, `alpine`, `golden`, `meta`, `perf-linux-x64`.
   2. Show the pluginval guard can fail: on a throwaway branch `impl-$RUN-neg`, make `processBlock` write NaN into the first sample of every block (pluginval's audio checks fail on non-finite output), push, confirm the pluginval step fails, delete the branch. If that run's pluginval step passes, record it in `DEVIATIONS.md` and use an editor that throws in its constructor instead.
 - Outputs: CI run IDs
 - Evidence produced: T-PLUG-010, T-META-001..005
