@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
+# FROZEN — DO NOT MODIFY (tests/FROZEN_MANIFEST.sha256). T-META-007, adopted by amendment D-050 (moved from scripts/).
 # SPDX-License-Identifier: Apache-2.0
 """Rule 14 test for scripts/check_reference_publish.py (plan D-043 (4)).
 
 Builds a throwaway repository with one private (non-redistributable) reference, one CC0 reference and a manifest-listed
 pair, and requires the check to REFUSE an exact copy and a trimmed copy of the private reference, a manifest-less
 pair, a link record without the flag and an unknown audio file, and to ACCEPT the CC0 file, the manifest-listed pair
-and the demo WAVs. Run: python3 scripts/check_reference_publish_test.py
+and the demo WAVs. Run: python3 tests/meta/check_reference_publish_test.py
 """
 import hashlib
 import importlib.util
@@ -18,7 +19,7 @@ import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-SCRIPT = HERE / "check_reference_publish.py"
+SCRIPT = HERE.parents[1] / "scripts" / "check_reference_publish.py"
 
 
 def wav(samples):

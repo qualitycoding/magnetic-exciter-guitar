@@ -332,7 +332,10 @@ void Engine::Impl::updateWeights(Voice& v, bool pickupOnly) {
     const double L = v.length;
     const double width = static_cast<double>(param(ParamId::Aperture));
     // pickup weights: aperture-averaged; the humbucker reads through two apertures 18 mm apart (D-016)
-    const double xp = posSm;
+    // D-048 (issue #2, A-004): like the exciter coils (D-017), the pickup is kept within 0.9 of the sounding length, so a
+    // fret that passes the pickup position still reads the string (the reading aperture stays inside that reach)
+    const double humHalf = ps.humbucker ? 0.5 * kHumSpacing : 0.0;
+    const double xp = std::min(posSm, std::max(0.9 * L - 0.5 * width - humHalf, 0.5 * width + humHalf));
     float* wp = v.wp.data();
     if (ps.humbucker) {
         modeWeightsInto({wp, n}, xp - 0.5 * kHumSpacing, width, L);

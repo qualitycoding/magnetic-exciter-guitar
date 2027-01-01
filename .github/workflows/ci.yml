@@ -24,6 +24,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: linux packages
         if: runner.os == 'Linux'
         run: |
@@ -104,6 +106,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: build with ASan and UBSan
         run: |
           set -euo pipefail
@@ -122,6 +126,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: cmake 3.22.6 and g++-12
         run: |
           set -euo pipefail
@@ -142,6 +148,8 @@ jobs:
         shell: sh
         run: apk add --no-cache bash git cmake ninja g++ python3
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: core tests on musl
         run: |
           set -euo pipefail
@@ -153,6 +161,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: build and gate
         run: |
           set -euo pipefail
@@ -168,17 +178,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: freeze, headers, workflows, render
         run: |
           set -euo pipefail
           python3 tests/meta/check_freeze.py
           python3 tests/meta/check_headers.py
           python3 tests/meta/check_workflows.py
+          python3 tests/meta/check_reference_publish_test.py
           if [ -f tools/render/main.cpp ]; then
             sudo apt-get update && sudo apt-get install -y ninja-build
             cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMXG_BUILD_PLUGIN=OFF -DMXG_BUILD_TESTS=OFF
             cmake --build build -j 4 --target mxg_render
             python3 tests/meta/check_render.py build/mxg_render
+            python3 tests/meta/check_render_limits.py build/mxg_render
           else
             echo "render tool not yet implemented (before S-008)"; exit 1
           fi
@@ -187,11 +201,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: regenerate golden fixtures
         run: |
           set -euo pipefail
           python3 -m venv .venv
-          .venv/bin/pip install numpy==2.3.5 scipy==1.16.3 sympy==1.14.0 soundfile==0.13.1
+          .venv/bin/pip install --require-hashes --only-binary=:all: -r scripts/requirements-golden.txt
           .venv/bin/python tests/meta/check_golden.py
   listening-evidence:
     timeout-minutes: 90
@@ -203,6 +219,8 @@ jobs:
     concurrency: { group: listening-evidence, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: render demos and publish to evidence/G-LISTEN
         run: |
           set -euo pipefail

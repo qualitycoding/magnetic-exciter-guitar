@@ -294,15 +294,21 @@ jobs:
 Note: the `meta` job fails until S-008 delivers the render tool; S-001's expectation lists it among the jobs allowed to be red before S-008 (stubs and missing tool), and S-011 requires it green.
 
 ## 5. Mutation testing (S-MUTATE action 1; CI-first)
+Verified in CI (run 48565115183, third attempt; `reviews/MUTATION.md`, knowledge item `K-20270101T172224Z-mull-0-39-1-ubuntu-2404-packages-and-install-check`). Mull 0.39.1 for Ubuntu 24.04 amd64 is **two** packages that must be installed together; the asset names begin with a capital M:
 ```
 sudo apt-get update && sudo apt-get install -y clang-19 llvm-19 lld-19
-gh release view 0.39.1 --repo mull-project/mull --json assets --jq '.assets[].name'   # list the assets
-gh release download 0.39.1 --repo mull-project/mull --pattern "*mull-19*ubuntu*24.04*amd64*.deb" --output mull.deb   # exactly one match expected; otherwise apply the Mull decision rule
-sha256sum mull.deb | tee mull.deb.sha256   # recorded in reviews/MUTATION.md and pinned in mutation.yml thereafter
-sudo apt-get install -y ./mull.deb
-mull-runner --version     # must print 0.39.1 and /usr/lib/mull-ir-frontend-19
+gh release view 0.39.1 --repo mull-project/mull --json assets --jq '.assets[].name'   # lists the assets (needs GH_TOKEN in a workflow)
+gh release download 0.39.1 --repo mull-project/mull --pattern 'Mull-0.39.1-ubuntu-amd64-24.04.deb' --output mull.deb
+gh release download 0.39.1 --repo mull-project/mull --pattern 'Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb' --output mull-19.deb
+sha256sum mull.deb mull-19.deb
+# 5a39de65f8e78b93cc9f15fce7b24583af1dd14d84f5b41baf742cc556149617  mull.deb
+# a7bfe52757147e96058c02a4a52685142b16d8478600f92649be5d9fdb03af14  mull-19.deb
+sudo apt-get install -y ./mull.deb ./mull-19.deb    # the plug-in depends on mull (= 0.39.1): installing it alone fails
+mull-runner --version     # prints: mull-runner 0.39.1 and /usr/lib/mull-ir-frontend-19 (mull 0.39.1, LLVM 19.1.1)
 ```
-These commands run in a workflow job with `GH_TOKEN: ${{ github.token }}` (`gh` GraphQL commands are blocked inside Claude Code sessions, so they are not run locally). The asset file name is read at S-MUTATE time (the planning sandbox could not reach the release asset listing, 403); this is why the step begins with this verification and has a decision rule.
+These commands run in a workflow job with `GH_TOKEN: ${{ github.token }}` (`gh` GraphQL commands are blocked inside Claude Code sessions, so they are not run locally, and the planning sandbox could not list the release assets: 403). A lower-case pattern such as `*mull-19*ubuntu*24.04*amd64*.deb` matches nothing (run 48564273707).
+
+Running it (knowledge item `K-20270101T172225Z-mull-mxg-core-shards-timings-memory-cap-and-scores`): the seven source files of `src/core/src` give 871 mutants and the fast-list baseline takes 60 to 87 s, so one job would need about 3.6 h; run one shard per source file (3 to 76 minutes, the whole run 76 minutes). Every test process is capped with `ulimit -v 3000000`: without the cap the first modal shard starved its hosted runner ("lost communication", run 48568488112). A timeout counts as killed. The score is computed by `scripts/mull_score.py`; the floor is 57 %.
 
 ## 6. NOTICE.md text
 ```
