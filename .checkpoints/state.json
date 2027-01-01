@@ -92,7 +92,7 @@
  "premortem_rounds": 3,
  "frozen_manifest_sha256": "7f16f9860e34ab192069d31496193346f8b4cee7ca85f6c906045e66daad63ae",
  "premortem_converged": true,
- "status": "S-LISTEN: gate G-LISTEN round 2 open (waiting for the owner)",
+ "status": "S-LISTEN done; S-INTEGRATE next",
  "coldread_passes": 5,
  "coldread_last": "FAIL (fixed, unreviewed)",
  "assumption_audit_passes": 3,
@@ -142,14 +142,15 @@
  "gate": {
   "id": "G-LISTEN",
   "round": 2,
-  "status": "OPEN",
+  "status": "ANSWERED",
   "evidence_commit": "5b0a2ee27d354b8a017f04e728743c18b13f8efc",
   "key_sha256": "2410453179dd5f87c552fb004464b13e5b7689da3acf457bd79a123066f19a6a",
   "seed": 1798578667,
   "pairs": 3,
   "pass_condition": "at most 2 of 3 correct",
   "round1": "iterate (key-r1)",
-  "partial_response": "Q0 answered 2027-01-01: 0 of 3 correct again (picked the render each time); \"All the demos sound good\"; no allowed response yet"
+  "partial_response": "Q0 answered 2027-01-01: 0 of 3 correct again (picked the render each time); \"All the demos sound good\"; no allowed response yet",
+  "response": "proceed"
  },
  "listen_rounds": 2,
  "mutation_full_run": {

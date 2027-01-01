@@ -1,5 +1,5 @@
 # GATE G-LISTEN (round 2 of 3)
-- Status: OPEN
+- Status: ANSWERED (proceed)
 - Opened: 2026-12-29T21:50Z, commit recorded in the next commit of this branch, step S-LISTEN (iterate), implementation branch `impl-20261205T104110Z-magnetic-exciter-vst-plan`
 - Blocks: S-INTEGRATE
 - Continues meanwhile: none (S-RETRO and S-KNOW come after this gate)
@@ -29,7 +29,10 @@
 - `add-references: <paths or links>`
 - `stop`
 ## Response
-- Response: (waiting). Question 0 and a general remark on the demos have been given (below); neither is one of the allowed responses, so the gate stays open until you send one.
+- Response: `proceed`
+- Given by: the repository owner, 2027-01-01 15:38 (Europe/London), via chat. Verbatim: "proceed"
+- Recorded by: Claude (implementer), 2027-01-01T15:39Z
+- Blind-pair result of the round: 0 of 3 correct (decoded with `listening/key-r2.b64`), within the scaled threshold of at most 2 of 3; round 1 was also 0 of 3. The owner's answers in both rounds were read as taking the softer clip for the real string; the owner chose to keep the Normal-mode timbre soft.
 ## Partial answer (recorded 2027-01-01T15:37Z, round 2)
 - Given by: the repository owner, 2027-01-01 15:37 (Europe/London), via chat
 - Verbatim: "for the pairs test, I choose AAB as the real clips" / "All the demos sound good"
