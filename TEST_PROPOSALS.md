@@ -1,5 +1,7 @@
 # Test proposals (HANDOFF amendment machinery, item 1)
 
+**Adopted 2027-01-01 by amendment D-050 (pull request #11 on `main`):** T-CORE-041..047, T-PLUG-007..009, T-PLUG-011, T-META-006 and T-META-007 now exist as frozen tests (`tests/core/test_amendments.cpp`, `tests/plugin/test_plugin_amendments.cpp`, `tests/meta/`). The numbers and method differ from the drafts below where the measurements said so; the tests state their own derivations. T-PLUG-010 remains the pluginval step.
+
 Raised by S-REVIEW (`reviews/CODE_REVIEW.md`). The implementer does not edit `tests/`; the planner writes the tests, appends
 their manifest lines, records a D-### and shows each red against the commit named below.
 Red baseline: `96056b5` (before the S-REVIEW fixes). Green: the commit that follows it on this branch.

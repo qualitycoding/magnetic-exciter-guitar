@@ -18,3 +18,4 @@ IDs continue the register (last row R-052). Severity classes as in `premortem/RI
 | R-064 | A-009 | Low | Out-of-contract public API values: `noteOn(INT_MIN)`, `prepare(NaN)`. | accepted |
 | R-065 | A-004 | Medium | The pickup centre is not clamped to the sounding string: notes whose fret passes the pickup are silent (guitar frets 22..24 at the default position with `ScaleFactor` 0.85). Needs a planner decision (clamp as D-017 does for the exciter, or document the dead zone), because clamping changes the calibrated levels. | open (planner) |
 
+Merged into `premortem/RISK_REGISTER.md` on 2027-01-01 (issue #9). Closed since: R-054 (JUCE 9.0.7, issue #3), R-058 (D-049), R-065 (D-048).
