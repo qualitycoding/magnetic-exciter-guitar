@@ -4,7 +4,7 @@ Each decision cites the claims (`research/claims.json`) and spike outputs it res
 
 ## Tool chain, repository and process
 
-**D-001 Pins.** C++20; CMake ≥ 3.22 (JUCE 9.0.6's minimum; the sandbox has 3.28.3); JUCE **9.0.6** (commit 654bdbc7a9db0dae90849b44abe91f339e9f0768); Catch2 **v3.16.1** (commit 08092139210881f01a34e60c5f2fd6afa0ea4024); pluginval **v1.0.4** (commit ed19c2c16b57a6d94db391bea3ef4a80b769d5bf); Python 3.12 with numpy 2.3.5, scipy 1.16.3, sympy 1.14.0, soundfile 0.13.1 for the oracle and meta tests. Exact setup commands: `plan/ENVIRONMENT.md`. (C-001..C-004)
+**D-001 Pins.** C++20; CMake ≥ 3.22 (JUCE's minimum; the sandbox has 3.28.3); JUCE **9.0.7** (commit ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a; amended 2027-01-01 from 9.0.6, commit 654bdbc7a9db0dae90849b44abe91f339e9f0768, on code-review finding F-007 / R-054: 9.0.7 hardens the VST3 state-stream read, instance creation and bus arrangement paths this plug-in ships; `BREAKING_CHANGES.md` has no 9.0.7 entry); Catch2 **v3.16.1** (commit 08092139210881f01a34e60c5f2fd6afa0ea4024); pluginval **v1.0.4** (commit ed19c2c16b57a6d94db391bea3ef4a80b769d5bf); Python 3.12 with numpy 2.3.5, scipy 1.16.3, sympy 1.14.0, soundfile 0.13.1 for the oracle and meta tests. Exact setup commands: `plan/ENVIRONMENT.md`. (C-001..C-004)
 
 **D-002 No external or irreversible actions.** The repository is public (probed 2026-12-05), so a CI upload of plug-in binaries is publication (lesson L-20261015T090000Z). CI uploads only test reports, logs and rendered demo WAVs of the plug-in's own output; no GitHub Release, no package. Gate `G-002` is therefore not required. The listening evidence branch (S-LISTEN) holds the plug-in's own renders and the blind pairs built from CC0 references (D-044), never anything from a non-redistributable reference; reference link records live in `references/LINKS.json` on the working branch (D-030, D-043).
 
@@ -117,7 +117,7 @@ The CC0 files, pairs and key stay on `impl-$RUN` and the evidence branch and are
 | Fork | Rule |
 |---|---|
 | A dependency install or FetchContent download fails | Retry 3 times with 30 s backoff; then use the mirror named in plan/ENVIRONMENT.md for that dependency; if none, write `BLOCKED.md`. |
-| A JUCE API in this plan does not exist at 9.0.6 | Grep the 9.0.6 headers for the replacement, use it, log in `DEVIATIONS.md`. Never change the JUCE pin without a `BLOCKED.md`. |
+| A JUCE API in this plan does not exist at 9.0.7 | Grep the 9.0.7 headers for the replacement, use it, log in `DEVIATIONS.md`. Never change the JUCE pin without a `BLOCKED.md`. |
 | T-PERF-001 fails on ubuntu-24.04 x64 | The job already takes the median of three runs (R-025); a failure means the median exceeds the target. In order, investigate the per-run figures in the log; vectorise the per-mode loop (structure of arrays, no branches); lower f_cut from 10 kHz to 8 kHz *only if* T-CORE-030 and T-CORE-031 still pass (record as deviation); then write `BLOCKED.md`. Relaxing the 25 % target is a human decision (gate G-PERF). |
 | Performance on other runners | Reported only (no target, A-009); a fraction above 0.5 on any runner is written into `RETROSPECTIVE.md` as a finding. |
 | A regime case (T-CORE-030) fails | Compare with the oracle for that case (`tools/oracle/mxg_ref.py`); fix the engine; if the engine matches the oracle and still fails, write `TEST_CHALLENGE.md`. Never tune per-note constants. |

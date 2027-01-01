@@ -6,7 +6,7 @@ Every pin below was looked up on 2026-12-05 (1.3.6). Verification column: **spik
 
 | Item | Pin | Existence check | Verification |
 |---|---|---|---|
-| JUCE | tag 9.0.6, commit 654bdbc7a9db0dae90849b44abe91f339e9f0768 | `git ls-remote https://github.com/juce-framework/JUCE refs/tags/9.0.6` | spike 05 (clone), spike 06 (build) |
+| JUCE | tag 9.0.7, commit ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a (amended from 9.0.6, `654bdbc7`, see D-001) | `git ls-remote https://github.com/juce-framework/JUCE refs/tags/9.0.7` | spike 05 (clone), spike 06 (build) |
 | Catch2 | tag v3.16.1, commit 08092139210881f01a34e60c5f2fd6afa0ea4024 | `git ls-remote https://github.com/catchorg/Catch2 'refs/tags/v3.16.1*'` | spike 06 (FetchContent build) |
 | pluginval | v1.0.4, tag commit ed19c2c16b57a6d94db391bea3ef4a80b769d5bf; assets `pluginval_Linux.zip` sha256 c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352, `pluginval_macOS.zip` 3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f, `pluginval_Windows.zip` c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab | ls-remote; hashes from knowledge store (verified downloads) | doc + knowledge; CI-first (S-011) |
 | Mull | 0.39.1 (2026-11-19), `mull-19` plugin, clang-19 | fetch of tag 0.39.1, CHANGELOG, docs/Installation.rst | doc; CI-first (S-MUTATE action 1) |
@@ -133,7 +133,8 @@ jobs:
           esac
           curl -sSfL -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ matrix.pluginval }}.zip"
           if [ "${{ runner.os }}" = "macOS" ]; then echo "$SUM  pv.zip" | shasum -a 256 -c -; else echo "$SUM  pv.zip" | sha256sum -c -; fi
-          unzip -q pv.zip -d pv
+          # the Windows runner image's Git Bash has no unzip (run 52420126174); PowerShell extracts there
+          if [ "${{ runner.os }}" = "Windows" ]; then powershell -NoProfile -Command "Expand-Archive -Path pv.zip -DestinationPath pv"; else unzip -q pv.zip -d pv; fi
           VST=$(find build -name "Magnetic Exciter.vst3" -maxdepth 6 -type d | head -n 1)
           test -n "$VST"
           case "${{ runner.os }}" in
@@ -143,7 +144,8 @@ jobs:
           esac
           PRE=""; [ "${{ runner.os }}" = "Linux" ] && PRE="xvfb-run -a"
           $PRE "$PV" --strictness-level 8 --timeout-ms 120000 --validate "$VST" 2>&1 | tee pluginval.log
-          grep -q "ALL TESTS PASSED" pluginval.log
+          # pluginval 1.0.4 prints a single SUCCESS line when every test passed (TEST_CHALLENGE.md, run 48501960711)
+          tr -d "\r" < pluginval.log | grep -qx "SUCCESS"
       - name: reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -305,7 +307,7 @@ These commands run in a workflow job with `GH_TOKEN: ${{ github.token }}` (`gh` 
 ## 6. NOTICE.md text
 ```
 Magnetic Exciter — copyright the qualitycoding contributors. Source code: Apache License 2.0 (LICENSE).
-Built plug-in binaries link JUCE 9.0.6 under the GNU Affero General Public License v3 and are therefore
+Built plug-in binaries link JUCE 9.0.7 under the GNU Affero General Public License v3 and are therefore
 distributed, if ever, under AGPLv3 as a whole. JUCE bundles the Steinberg VST3 SDK (MIT licence).
 The research document in docs/research/ is the owner's own work.
 ```

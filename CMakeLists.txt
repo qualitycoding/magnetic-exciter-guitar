@@ -63,7 +63,7 @@ endif()
 
 # --- JUCE plug-in (D-001, D-010) ---
 if(MXG_BUILD_PLUGIN)
-  FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 654bdbc7a9db0dae90849b44abe91f339e9f0768)   # 9.0.6 (D-001)
+  FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a)   # 9.0.7 (D-001, amended 2027-01-01, F-007)
   FetchContent_MakeAvailable(JUCE)
   juce_add_plugin(MagneticExciter
     COMPANY_NAME "qualitycoding"

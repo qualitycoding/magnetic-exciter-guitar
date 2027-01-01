@@ -1,6 +1,6 @@
 # HANDOFF — magnetic-exciter guitar/bass VST3 + Standalone
 
-**Purpose.** Implement a physically modelled electric guitar and bass played with a magnetic exciter (EBow, mono-capture sustainer, polyphonic sustainer, Lorentz driver), as a JUCE 9.0.6 VST3 + Standalone instrument, following `plan/PLAN.md`. The design source is `docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf`, checked and corrected by the decisions in `plan/DECISIONS.md`.
+**Purpose.** Implement a physically modelled electric guitar and bass played with a magnetic exciter (EBow, mono-capture sustainer, polyphonic sustainer, Lorentz driver), as a JUCE 9.0.7 VST3 + Standalone instrument, following `plan/PLAN.md`. The design source is `docs/research/Magnetic_Guitar_Exciter_VST_Mathematics.pdf`, checked and corrected by the decisions in `plan/DECISIONS.md`.
 
 **Active profiles:** `software`, with mode flag `audio`. Rigour `standard`. Protocol core v4.0, modules software-ci v1.0 and audio v1.0 (`plan/PROFILE.md`).
 

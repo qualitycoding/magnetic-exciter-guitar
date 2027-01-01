@@ -139,7 +139,7 @@ Fixes are in the commit that follows `96056b5` on `impl-20261205T104110Z-magneti
 | F-004 | Medium | Fixed | Release fence between the odd store and the data stores. Not testable here (x86); recorded in lesson L-20261210T130100Z. |
 | F-005 | Medium | Fixed | MIDI is decoded from `meta.data`/`numBytes`; messages longer than three bytes are ignored. Proposal T-PLUG-007. |
 | F-006 | Medium | Fixed | Times 0..600 s, numbers within +-1e6, checked before allocation; the three hostile files exit 2. Proposal T-META-006. |
-| F-007 | Medium | Deferred | JUCE pin is decision D-001: planner to amend to 9.0.7 (`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`). R-054. |
+| F-007 | Medium | Fixed (2027-01-01, issue #3) | JUCE pin is decision D-001, amended to 9.0.7 (`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`); local build and the core, rt and plug-in suites pass; CI and pluginval results are on the pull request. R-054. |
 | F-008 | Low | Fixed | CC 120 and 123 call `allNotesOff`; dead branch removed. |
 | F-009 | Low | Fixed | A released voice's envelope falls when Drive is 0, so the voice is freed. |
 | F-010 | Low | Fixed | `!(velocity > 0)` is a note-off; `std::min(velocity, 1)`. Proposal T-CORE-042. |
