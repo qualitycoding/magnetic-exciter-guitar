@@ -1,5 +1,5 @@
 # GATE G-003 (lessons and knowledge push, S-KNOW)
-- Status: OPEN, waiting for the owner
+- Status: ANSWERED (push-to-proposed, owner, 2027-01-01 17:40); pushed: qualitycoding/Lessons b4833c1, qualitycoding/knowledge 9418020, each verified with ls-remote and each index listing every pushed ID
 - Opened: 2027-01-01T17:28Z, step S-KNOW action 1, implementation branch `impl-20261205T104110Z-magnetic-exciter-vst-plan`
 - Blocks: the end of the run (only the pushes to the two stores; implementation is complete: pull request https://github.com/qualitycoding/magnetic-exciter-guitar/pull/1 is open with every check green, and the owner merges it)
 - Continues meanwhile: none

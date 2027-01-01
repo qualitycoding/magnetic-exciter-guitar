@@ -1,6 +1,6 @@
 {
  "run_id": "20261205T104110Z-magnetic-exciter-vst-plan",
- "phase": "S-KNOW",
+ "phase": "done",
  "completed": [
   "S-000",
   "S-001-scaffold",
@@ -18,7 +18,8 @@
   "S-ADVERSARIAL",
   "S-MUTATE",
   "S-INTEGRATE",
-  "S-RETRO"
+  "S-RETRO",
+  "S-KNOW"
  ],
  "profiles": [
   "software"
@@ -162,7 +163,9 @@
  },
  "pr_url": "https://github.com/qualitycoding/magnetic-exciter-guitar/pull/1",
  "gate_G-003": {
-  "status": "OPEN",
-  "file": "GATE-G-003.md"
+  "status": "ANSWERED",
+  "response": "push-to-proposed",
+  "lessons_commit": "b4833c1e6437711acdb1243e0739737d9756fff4",
+  "knowledge_commit": "9418020924d5da9ed7611b030bc1672007a2c334"
  }
 }
