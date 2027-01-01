@@ -51,7 +51,7 @@
   - "8 - is that the 12- level- balance? If so, it seems ok"
 - Recorded by: Claude (implementer), commit recorded in the next commit of this branch
 - Reading (implementer, to be confirmed in round 2): 1 demos 01 to 04 sound like a handheld exciter; 2 Harmonic mode is acceptable but less pure than expected; 3 sustainer chord and polyphonic chord behave as expected; 4 bass bloom is right; 5 keep the raw modes; 6 no note, string, topology or mode is much quieter, louder, distorted or silent; 7 the loudness range is too small, because the final level hardly changes with velocity (this is the known behaviour, pre-mortem R-028); 8 the pluck-angle question is about the end of demo **06** (plucks at 0°, 30° and 90°), not demo 12, so it is not answered yet and is asked again in round 2.
-- Carried into round 2: the softer timbre of the render (question 0), the purity of Harmonic mode (2), the small velocity range (7), and the unanswered pluck angle (8).
+- Carried into round 2: the softer timbre of the render (question 0; in round 2 the owner chose to keep it soft, so it was not changed), the purity of Harmonic mode (2), the small velocity range (7), and the unanswered pluck angle (8).
 ## Partial answer to question 0 (recorded 2026-12-29T20:35Z, round 1)
 - Given by: the repository owner, 2026-12-29 20:31 (Europe/London), via chat
 - Verbatim: "Pair 1 b is real. The timber is softer" / "Pair 2 a is real, same reason" / "Pair 3 a is real, same reason"

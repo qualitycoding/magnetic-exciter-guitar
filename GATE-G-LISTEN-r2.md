@@ -29,4 +29,11 @@
 - `add-references: <paths or links>`
 - `stop`
 ## Response
-- Response: (waiting)
+- Response: (waiting). Question 0 and a general remark on the demos have been given (below); neither is one of the allowed responses, so the gate stays open until you send one.
+## Partial answer (recorded 2027-01-01T15:37Z, round 2)
+- Given by: the repository owner, 2027-01-01 15:37 (Europe/London), via chat
+- Verbatim: "for the pairs test, I choose AAB as the real clips" / "All the demos sound good"
+- Scoring (implementer, `scripts/score_blind.py`, key `listening/key-r2.b64`, sha256 2410453179dd5f87c552fb004464b13e5b7689da3acf457bd79a123066f19a6a checked before decoding): the picks A, A, B name the plug-in each time (real was B, B, A). **0 of 3 correct**, the same result as round 1: the threshold (at most 2 of 3 correct) is met again, and the owner again takes the softer clip for the real string. The Normal-mode render was deliberately unchanged, so this is the expected result.
+- "All the demos sound good": recorded as your reading of questions 1 to 4. It does not name which allowed response you want, and a remark is not a response, so I have not treated it as `proceed`.
+- Mutation workflow, whole-project run (run 52621353024, commit ded2293, `[mull-full]`): 877 mutants, 547 killed, 330 survived, **62.37 %** against the floor of 57 %, gate green. The earlier red run (52614750237) scored `engine.cpp` alone.
+- To finish: reply `proceed` (or `iterate: <notes>`, `proceed-with-rescope: <text>`, `add-references: <paths or links>`, `stop`). After `proceed`, I raise the pull request to `main` without the CC0 audio, the pairs and the keys (D-040), then write the retrospective and the knowledge items (gate G-003).

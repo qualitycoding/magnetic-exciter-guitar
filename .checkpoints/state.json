@@ -148,7 +148,13 @@
   "seed": 1798578667,
   "pairs": 3,
   "pass_condition": "at most 2 of 3 correct",
-  "round1": "iterate (key-r1)"
+  "round1": "iterate (key-r1)",
+  "partial_response": "Q0 answered 2027-01-01: 0 of 3 correct again (picked the render each time); \"All the demos sound good\"; no allowed response yet"
  },
- "listen_rounds": 2
+ "listen_rounds": 2,
+ "mutation_full_run": {
+  "run": "52621353024",
+  "score": 62.37,
+  "floor": 57
+ }
 }
