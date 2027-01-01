@@ -1,0 +1,16 @@
+# raw normal and raw harmonic, open strings
+0.000 param mode 2
+0.500 string 1 0 0.9
+2.700 off 45
+2.900 string 2 0 0.9
+5.100 off 50
+5.300 string 3 0 0.9
+7.500 off 55
+7.700 param mode 3
+7.900 string 1 0 0.9
+10.100 off 45
+10.300 string 2 0 0.9
+12.500 off 50
+12.700 string 3 0 0.9
+14.900 off 55
+15.900 end

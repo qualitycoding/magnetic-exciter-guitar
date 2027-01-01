@@ -1,0 +1,6 @@
+# Mull configuration (S-MUTATE action 2). Only the DSP core is mutated; tests and fetched dependencies are not.
+includePaths:
+  - "src/core/src/.*"
+excludePaths:
+  - "tests/.*"
+  - "_deps/.*"

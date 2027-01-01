@@ -1,0 +1,26 @@
+# five-string bass: EBow, Lorentz, Polyphonic open strings
+0.000 param instrument 2
+0.500 on 28 0.8
+2.300 on 31 0.8
+2.300 off 28
+4.100 on 33 0.8
+4.100 off 31
+5.900 on 31 0.8
+5.900 off 33
+7.700 off 31
+7.900 param topology 3
+8.200 on 28 0.8
+9.800 on 33 0.8
+9.800 off 28
+11.400 on 35 0.8
+11.400 off 33
+13.000 on 33 0.8
+13.000 off 35
+14.600 off 33
+14.800 param topology 2
+15.300 string 0 0 0.8
+15.400 string 1 0 0.8
+15.500 string 2 0 0.8
+15.600 string 3 0 0.8
+15.700 string 4 0 0.8
+18.100 end

@@ -1,0 +1,9 @@
+# Polyphonic, six strings
+0.000 param topology 2
+0.500 string 0 0 0.8
+0.550 string 1 0 0.8
+0.600 string 2 0 0.8
+0.650 string 3 1 0.8
+0.700 string 4 0 0.8
+0.750 string 5 0 0.8
+12.000 end
