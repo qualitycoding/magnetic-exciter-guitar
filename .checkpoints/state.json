@@ -160,5 +160,9 @@
   "score": 62.37,
   "floor": 57
  },
- "pr_url": "https://github.com/qualitycoding/magnetic-exciter-guitar/pull/1"
+ "pr_url": "https://github.com/qualitycoding/magnetic-exciter-guitar/pull/1",
+ "gate_G-003": {
+  "status": "OPEN",
+  "file": "GATE-G-003.md"
+ }
 }
