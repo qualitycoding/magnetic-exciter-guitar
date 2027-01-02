@@ -128,7 +128,9 @@ std::string serialiseState(const ParamValues& v) {
     std::string out(kStateHeader);
     char buf[64];
     for (const auto& s : kTable) {
-        const auto r = std::to_chars(buf, buf + sizeof buf, v[static_cast<std::size_t>(s.id)]);
+        // A-003: a non-finite or out-of-range value is written as its sanitised value (NaN -> default), so that the saved
+        // text is always readable and the other parameters of a preset survive
+        const auto r = std::to_chars(buf, buf + sizeof buf, sanitiseParam(s.id, v[static_cast<std::size_t>(s.id)]));
         out.append(s.key);
         out.push_back('=');
         out.append(buf, r.ptr);

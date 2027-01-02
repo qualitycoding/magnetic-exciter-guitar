@@ -49,6 +49,13 @@ Every test listed is frozen. "Needs" names the step that implements every produc
 | T-CORE-038 | D-021 | mxg_core_tests | S-006 |
 | T-CORE-039 | D-019, D-014 | mxg_core_tests [slow] | S-006 |
 | T-CORE-040 | D-045, D-042 | mxg_core_tests | S-006 |
+| T-CORE-041 | D-019, D-050 | mxg_core_tests | S-REVIEW, D-050 |
+| T-CORE-042 | D-019, D-050 | mxg_core_tests | S-REVIEW, D-050 |
+| T-CORE-043 | D-020, A-018, D-050 | mxg_core_tests | S-ADVERSARIAL, D-050 |
+| T-CORE-044 | D-017, D-048, D-050 | mxg_core_tests | S-ADVERSARIAL, D-050 |
+| T-CORE-045 | D-020, D-021, D-022, D-050 | mxg_core_tests | S-MUTATE, D-050 |
+| T-CORE-046 | D-047, D-050 | mxg_core_tests | S-LISTEN, D-050 |
+| T-CORE-047 | D-047, D-050 | mxg_core_tests | S-LISTEN, D-050 |
 | T-CORE-050 | D-020 | mxg_core_tests | S-002 |
 | T-CORE-051 | D-020 | mxg_core_tests | S-002 |
 | T-CORE-052 | D-018 | mxg_core_tests | S-002 |
@@ -64,12 +71,18 @@ Every test listed is frozen. "Needs" names the step that implements every produc
 | T-PLUG-004 | A-011 | mxg_plugin_tests | S-010 |
 | T-PLUG-005 | D-021 | mxg_plugin_tests | S-009 |
 | T-PLUG-006 | D-018 | mxg_plugin_tests | S-009 |
+| T-PLUG-007 | D-021, D-050 | mxg_plugin_tests | S-REVIEW, D-050 |
+| T-PLUG-008 | D-021, D-050 | mxg_plugin_tests | S-ADVERSARIAL, D-050 |
+| T-PLUG-009 | D-021, D-050 | mxg_plugin_tests | S-ADVERSARIAL, D-050 |
+| T-PLUG-011 | D-020, D-050 | mxg_plugin_tests | S-ADVERSARIAL, D-050 |
 | T-PLUG-010 | D-005 | pluginval (CI-only check ID: the `pluginval` step of the `build-test-*` jobs; no test source) | S-011 |
 | T-META-001 | 2E.2 | tests/meta/check_freeze.py | S-000 |
 | T-META-002 | D-023 | tests/meta/check_golden.py | S-000 (passes from the freeze; re-checked in S-011) |
 | T-META-003 | tests/README.md rule 1 | tests/meta/check_headers.py | S-000 (passes from the freeze; re-checked in S-011) |
 | T-META-004 | Rule 14 | tests/meta/check_workflows.py | S-001 |
 | T-META-005 | D-019, D-031 | tests/meta/check_render.py | S-008 |
+| T-META-006 | D-019, D-050 | tests/meta/check_render_limits.py | S-REVIEW, D-050 |
+| T-META-007 | D-043, D-050 | tests/meta/check_reference_publish_test.py | S-INTEGRATE, D-050 |
 
 ## Platform coverage (3.9)
 

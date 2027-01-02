@@ -83,7 +83,7 @@ if(MXG_BUILD_PLUGIN)
     juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
   if(MXG_BUILD_TESTS)
     # Links the plug-in's shared-code target (pattern used by JUCE CMake projects; D-010).
-    add_executable(mxg_plugin_tests tests/plugin/test_plugin.cpp)
+    add_executable(mxg_plugin_tests tests/plugin/test_plugin.cpp tests/plugin/test_plugin_amendments.cpp)
     target_include_directories(mxg_plugin_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/plugin ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     target_link_libraries(mxg_plugin_tests PRIVATE MagneticExciter Catch2::Catch2WithMain)
     add_test(NAME mxg_plugin_tests COMMAND mxg_plugin_tests)

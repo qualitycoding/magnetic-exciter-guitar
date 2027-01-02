@@ -343,6 +343,8 @@ class ExciterConfig:
     ap_hz: float = 5.0                # Hz, all-pass corner (Normal)
     mode: str = "normal"              # normal | harmonic (assisted, tracking band-pass) | raw (document's fixed loop)
     bp_q: float = 2.0                 # tracking band-pass Q (assisted modes)
+    purify_q: float = 1.0             # Harmonic (assisted) only: band-pass on the saturator output, centred on the target
+                                      # partial, Q as given, 0 = off (D-047, G-LISTEN round 2; the engine's kPurifyQ)
     harm_method: str = "flip"         # raw mode only: harmonic=True reverses polarity
     harm_track: float = 1.414         # "track": high-pass and all-pass corner = harm_track * f_note
     drive_gain: float = 2000.0        # V/V (EBow)
@@ -438,8 +440,11 @@ class StringState:
             xs = ex.sense_frac * self.scale
         self.wa = mode_weights(xa, ex.coil_width, self.length, n)
         self.ws = mode_weights(xs, ex.coil_width, self.length, n)
-        self.wp = mode_weights(pu.x, pu.width, self.length, n)
-        self.xa, self.xs = xa, xs
+        # D-048 (issue #2, A-004): the output pickup, like the exciter coils, is kept within 0.9 of the sounding length;
+        # a pickup beyond the fret would read nothing and the note would be exactly silent
+        xp = min(pu.x, 0.9 * self.length - pu.width / 2)
+        self.wp = mode_weights(xp, pu.width, self.length, n)
+        self.xa, self.xs, self.xp = xa, xs, xp
 
     def displacement(self, w):
         return float(self.q[0] @ w), float(self.q[1] @ w)
@@ -468,8 +473,13 @@ def apply_pluck(st: "StringState", pluck_mm: float, angle_deg: float):
     st.qm1[1] = st.qm1[1] + math.sin(a) * q0
 
 
+def velocity_rail(ex: "ExciterConfig", velocity: float) -> float:
+    """D-047: the exciter amplifier's rail scales with MIDI velocity, clamped to 1/127..1 (the engine's railFor)."""
+    return ex.v_rail * min(max(velocity, 1.0 / 127.0), 1.0)
+
+
 def simulate_single(cfg: EngineConfig, string_index: int, fret: float, seconds: float,
-                    record_modes: bool = True, pluck_mm: float = 0.0):
+                    record_modes: bool = True, pluck_mm: float = 0.0, velocity: float = 1.0):
     """Render one string driven by one exciter loop (EBow, poly or Lorentz) at a fixed fret.
 
     Returns dict with pickup EMF (internal rate), modal amplitude history (z), f0 and per-sample time.
@@ -494,6 +504,8 @@ def simulate_single(cfg: EngineConfig, string_index: int, fret: float, seconds: 
         fc = compensated_centre(f_t, ex.bp_q, 0.5 * loop_lag_rad(f_t, ex))
         bp1, bp2 = BandPass(fc, ex.bp_q, fs), BandPass(fc, ex.bp_q, fs)
         ap = lambda v: bp2(bp1(v))
+    purify = BandPass(f_t, ex.purify_q, fs) if (ex.mode == "harmonic" and ex.purify_q > 0) else None
+    rail = velocity_rail(ex, velocity)
     sat = Adaa1Tanh()
     lp_c = math.exp(-2 * math.pi * min(ex.sense_lp_hz, 0.45 * fs) / fs)
     lp_y = 0.0
@@ -516,8 +528,10 @@ def simulate_single(cfg: EngineConfig, string_index: int, fret: float, seconds: 
         lp_y = (1 - lp_c) * (v_sense + noise[n]) + lp_c * lp_y
         v = ap(hp(lp_y))
         g_el = ex.drive_gain * (1.0 if ex.topology == "ebow" else ex.mounted_gain)
-        x = env * pol * g_el * v / ex.v_rail
-        va = ex.v_rail * sat(x)
+        x = env * pol * g_el * v / rail
+        va = rail * sat(x)
+        if purify is not None:
+            va = purify(va)
         ia = coil(va)
         uz_a, _ = st.displacement(st.wa)
         if ex.topology == "lorentz":
@@ -565,7 +579,8 @@ def pluck_modes(st: "StringState", x_pluck: float, amp: float) -> np.ndarray:
     return 2 * amp * np.sin(p * math.pi * a) / ((p * math.pi) ** 2 * a * (1 - a))
 
 
-def simulate_mono_capture(cfg: EngineConfig, notes: list[tuple[int, float]], seconds: float, pluck_mm: float = 0.0):
+def simulate_mono_capture(cfg: EngineConfig, notes: list[tuple[int, float]], seconds: float, pluck_mm: float = 0.0,
+                          velocity: float = 1.0):
     """Sustainer with one shared amplifier and drive coil over all strings (research document s.2, mono capture).
 
     notes: (string_index, fret) in playing order; the assisted filter tracks the LAST note (D-0xx).
@@ -591,6 +606,8 @@ def simulate_mono_capture(cfg: EngineConfig, notes: list[tuple[int, float]], sec
         fc = compensated_centre(f_t, ex.bp_q, 0.5 * loop_lag_rad(f_t, ex))
         b1, b2 = BandPass(fc, ex.bp_q, fs), BandPass(fc, ex.bp_q, fs)
         filt = lambda v: b2(b1(v))
+    purify = BandPass(f_t, ex.purify_q, fs) if (ex.mode == "harmonic" and ex.purify_q > 0) else None
+    rail = velocity_rail(ex, velocity)
     sat = Adaa1Tanh()
     coil = RLCoil(ex.coil_l, ex.coil_r, fs)
     lp_c = math.exp(-2 * math.pi * min(ex.sense_lp_hz, 0.45 * fs) / fs)
@@ -613,7 +630,9 @@ def simulate_mono_capture(cfg: EngineConfig, notes: list[tuple[int, float]], sec
             prev_s[j] = ph
         lp_y = (1 - lp_c) * (vs + noise[n]) + lp_c * lp_y
         v = filt(hp(lp_y))
-        va = ex.v_rail * sat(env * pol * ex.drive_gain * v / ex.v_rail)
+        va = rail * sat(env * pol * ex.drive_gain * v / rail)
+        if purify is not None:
+            va = purify(va)
         ia = coil(va)
         for j, st in enumerate(sts):
             uz_a, _ = st.displacement(st.wa)
