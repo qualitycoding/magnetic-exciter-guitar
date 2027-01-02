@@ -171,7 +171,7 @@ TEST_CASE("T-CORE-043 serialiseState never writes a non-finite value", "[core][s
 }
 
 // ---- T-CORE-044: A-004 -> D-048 -------------------------------------------------------------------------------------
-TEST_CASE("T-CORE-044 no top fret is exactly silent at default settings", "[core][robustness]") {
+TEST_CASE("T-CORE-044 no top fret is exactly silent at default settings", "[core][robustness][slow]") {
     for (int topology : {0, 2}) {
         for (float scale : {0.85f, 1.0f, 1.15f}) {
             for (int fret : {20, 22, 24}) {
@@ -316,7 +316,7 @@ TEST_CASE("T-CORE-045e Sustain and Brightness set how long a plucked string ring
     CHECK(b10.second > 2.0 * b01.second);  // T60 at 2 kHz: the upper partials last longer when brighter
 }
 
-TEST_CASE("T-CORE-045f ScaleFactor keeps the pitch and PickupType and PickupPosition change the sound", "[core][engine][mutation]") {
+TEST_CASE("T-CORE-045f ScaleFactor keeps the pitch and PickupType and PickupPosition change the sound", "[core][engine][mutation][slow]") {
     auto render1 = [](ParamId id, float v) {
         Engine e;
         e.prepare(kFs, 128);
@@ -400,7 +400,7 @@ TEST_CASE("T-CORE-045h view() reports the excited string and releases on note-of
 }
 
 // ---- T-CORE-046: D-047, owner answer to G-LISTEN round 1 question 7 ("louder with velocity") -------------------------
-TEST_CASE("T-CORE-046 velocity sets the settled level", "[core][engine][velocity]") {
+TEST_CASE("T-CORE-046 velocity sets the settled level", "[core][engine][velocity][slow]") {
     auto tail = [](float velocity) {
         Engine e;
         e.prepare(kFs, 128);
@@ -420,7 +420,7 @@ TEST_CASE("T-CORE-046 velocity sets the settled level", "[core][engine][velocity
 }
 
 // ---- T-CORE-047: D-047, owner answer to G-LISTEN round 1 question 2 ("closer to a sine") ---------------------------
-TEST_CASE("T-CORE-047 Harmonic mode plays a near-pure partial", "[core][engine][harmonic]") {
+TEST_CASE("T-CORE-047 Harmonic mode plays a near-pure partial", "[core][engine][harmonic][slow]") {
     for (int note : {52, 57, 59, 64}) {
         const std::array<int, 6> free{-1, -1, -1, -1, -1, -1};
         const auto sf = mxg::allocateString(mxg::Instrument::Guitar6, note, free);

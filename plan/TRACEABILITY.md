@@ -91,5 +91,5 @@ Every test listed is frozen. "Needs" names the step that implements every produc
 | Linux x64 | build-test-linux-x64, sanitizers, oldest-toolchain, alpine, perf-linux-x64, meta, golden | — |
 | Linux arm64 | build-test-linux-arm64 | pluginval only: no Linux arm64 binary of pluginval v1.0.4 (D-007) |
 | Windows x64 | build-test-windows-x64 | — |
-| macOS arm64 | build-test-macos-arm64 | — |
-| macOS x64 | build-test-macos-x64 | — |
+| macOS arm64 | build-test-macos-arm64 (commented out, D-052) | — |
+| macOS x64 | build-test-macos-x64 (commented out, D-052) | — |

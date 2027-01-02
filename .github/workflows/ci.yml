@@ -19,8 +19,10 @@ jobs:
           - { id: linux-x64,   os: ubuntu-24.04,     pluginval: Linux,   gen: Ninja }
           - { id: linux-arm64, os: ubuntu-24.04-arm, pluginval: none,    gen: Ninja }
           - { id: windows-x64, os: windows-2022,     pluginval: Windows, gen: "Visual Studio 17 2022" }
-          - { id: macos-arm64, os: macos-15,         pluginval: macOS,   gen: Ninja }
-          - { id: macos-x64,   os: macos-15-intel,   pluginval: macOS,   gen: Ninja }
+          # D-052: macOS jobs are commented out while GitHub limits the hosted macOS runners (macos-arm64 never got a runner,
+          # D-005). Restore both lines to bring the macOS builds back.
+          # - { id: macos-arm64, os: macos-15,         pluginval: macOS,   gen: Ninja }
+          # - { id: macos-x64,   os: macos-15-intel,   pluginval: macOS,   gen: Ninja }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
